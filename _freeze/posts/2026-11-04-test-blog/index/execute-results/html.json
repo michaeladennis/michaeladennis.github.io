@@ -1,0 +1,15 @@
+{
+  "hash": "89c2b5e58222db6cca9eee1f0e61c1eb",
+  "result": {
+    "engine": "knitr",
+    "markdown": "---\ntitle: \"My first blog post :)\"\ndescription: \"A short description that appears on the listing page\"\ndate: 11-04-2026\ncategories: [Quarto, R, MEDS, Geospatial] # tags\nbibliography: references.bib\ncitation:\n    url: https://michaeladennis.github.io/posts/2026-11-04-test-blog/\nimage: ../images/casual_headshot.jpg\ndraft: false\n\n---\n\nHere is where your blog post content begins...\n\n\n### Method 1 to add footnote\nI am going to put a footnote here [^1].\n\n[^1]: Here is the associated footnote text.\n\n\n### Method 2 - Inline\nGonna insert an inline footnote here^[Here's the inline footnote].\n\n\n::: {.cell}\n\n```{.r .cell-code}\n1 + 1\n```\n\n::: {.cell-output .cell-output-stdout}\n\n```\n[1] 2\n```\n\n\n:::\n:::\n\n\n\nThis was explored in previous work [@csik2021]",
+    "supporting": [],
+    "filters": [
+      "rmarkdown/pagebreak.lua"
+    ],
+    "includes": {},
+    "engineDependencies": {},
+    "preserve": {},
+    "postProcess": true
+  }
+}

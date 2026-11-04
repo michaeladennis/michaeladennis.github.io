@@ -1,0 +1,32 @@
+/*-- scss:defaults --*/
+
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&display=swap');
+
+
+
+// Colors (define your palette)
+$dark-green: #3F7844;
+$light-green: #C1CCB6;
+$cream: #F9FBE7;
+$gray: #BDBDBD;
+$purple: #9158A2;
+$blue: #64B5F6;
+$light-light-green: #E4EAD1;
+
+$sage: #a4b494;
+$ash-gray: #bec5ad;
+$evergreen: #053225;
+$mauve: #5c4742;
+$brown: #856154;
+$brown2: #582707;
+
+// Assign to Quarto Sass variables
+$navbar-bg: $sage;        // navbar background
+$navbar-fg: $brown;   // navbar text/icons
+$navbar-hl: $blue;       // navbar hover highlight
+$body-bg: $evergreen;    // page background
+$body-color: $light-light-green;        // page text
+$footer-bg: $mauve;        // footer background
+$link-color: $blue;      // hyperlinks
+$code-bg: $cream;          // inline code background
+$code-color: $mauve;      // inline code text
