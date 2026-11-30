@@ -1,6 +1,6 @@
 ---
 title: "Prioritizing Potential Aquaculture"
-description: "This blog explores an analysis determining ideal regions of marine aquaculture for various species off the coast of California based on geophysical factors as well as maritime boundaries. "
+description: "This blog explores ideal regions of marine aquaculture off the coast of California."
 author:
   - name: Michaela Dennis
     url: https://michaeladennis.github.io/
@@ -26,8 +26,8 @@ As global populations and food demand increase, we near an exhaustion point wher
 ### Data
 The necessary data can be accessed as follows:
 
-- EEZ data can be found at [Marineregions.org](https://www.marineregions.org/eez.php) EEZs are maritime boundaries to separate sections of the ocean without the abstractness of using only the names of waters (e.g. the Caspian Sea, the Pacific ocean).
-- Bathymetry data can be found at [GEBCO.net](https://www.gebco.net/data_and_products/gridded_bathymetry_data/#area) General Bathymetric Chart of the Oceans (GEBCO) provides that data characterizes the depth of the ocean.
+- EEZ data can be found at [Marineregions.org](https://www.marineregions.org/eez.php). EEZs are maritime boundaries to separate sections of the ocean without the abstractness of using only the names of waters (e.g. the Caspian Sea, the Pacific ocean).
+- Bathymetry data can be found at [GEBCO.net](https://www.gebco.net/data_and_products/gridded_bathymetry_data/#area). General Bathymetric Chart of the Oceans (GEBCO) provides that data characterizes the depth of the ocean.
 - Sea Surface Temperature (SST) data can be found on the [National Oceanographic and Atmospheric Association (NOAA) website](https://coralreefwatch.noaa.gov/product/5km/index_5km_ssta.php). Sea surface temeprature data came from the NOAA Coral Reef Watch where global SST is recorded using remotely sensed data.
 
 ### Analyses
