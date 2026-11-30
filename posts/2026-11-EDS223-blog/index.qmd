@@ -4,7 +4,6 @@ description: "This blog explores an analysis determining ideal regions of marine
 author:
   - name: Michaela Dennis
     url: https://michaeladennis.github.io/
-    orcid: 0000-0002-5300-3075
     affiliation: Master of Environmental Data Science Program @ The Bren School (UCSB) 
     affiliation-url: https://ucsb-meds.github.io/
 date: 11-30-2026
@@ -12,7 +11,7 @@ categories: [Quarto, R, MEDS, Geospatial]
 citation:
   url: https://michaeladennis.github.io/posts/2026-11-EDS223-blog/
 image: aquaculture.jpg
-draft: true
+draft: false
 ---
 
 
