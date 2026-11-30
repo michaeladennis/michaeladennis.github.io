@@ -1,19 +1,5 @@
 [
   {
-    "objectID": "about.html",
-    "href": "about.html",
-    "title": "About",
-    "section": "",
-    "text": "About this site"
-  },
-  {
-    "objectID": "index.html",
-    "href": "index.html",
-    "title": "Michaela Dennis",
-    "section": "",
-    "text": "This is where my bio will go!\nTo learn more about Quarto websites visit https://quarto.org/docs/websites."
-  },
-  {
     "objectID": "resources.html",
     "href": "resources.html",
     "title": "All my favorite resources!",
@@ -21,11 +7,11 @@
     "text": "Hello!"
   },
   {
-    "objectID": "posts.html",
-    "href": "posts.html",
-    "title": "My blog",
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About",
     "section": "",
-    "text": "My first blog post :)\n\n\n\nQuarto\n\nR\n\nMEDS\n\nGeospatial\n\n\n\nA short description that appears on the listing page\n\n\n\nMichaela Dennis\n\n\nNov 4, 2026\n\n\n\n\n\n\nNo matching items"
+    "text": "About this site"
   },
   {
     "objectID": "posts/2026-11-04-test-blog/index.html",
@@ -40,5 +26,19 @@
     "title": "My first blog post :)",
     "section": "Footnotes",
     "text": "Footnotes\n\n\nHere is the associated footnote text.↩︎\nHere’s the inline footnote↩︎"
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Michaela Dennis",
+    "section": "",
+    "text": "This is where my bio will go!\nTo learn more about Quarto websites visit https://quarto.org/docs/websites."
+  },
+  {
+    "objectID": "posts.html",
+    "href": "posts.html",
+    "title": "My blog",
+    "section": "",
+    "text": "My first blog post :)\n\n\n\nQuarto\n\nR\n\nMEDS\n\nGeospatial\n\n\n\nA short description that appears on the listing page\n\n\n\nMichaela Dennis\n\n\nNov 4, 2026\n\n\n\n\n\n\nNo matching items"
   }
 ]
