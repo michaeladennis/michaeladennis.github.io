@@ -2,8 +2,6 @@
 title: "Prioritizing Potential Aquaculture"
 description: "Determining ideal regions of marine aquaculture off the coast of California."
 author:
-  - name: Michaela Dennis
-    url: https://michaeladennis.github.io/
     affiliation: Master of Environmental Data Science Program @ The Bren School (UCSB) 
     affiliation-url: https://ucsb-meds.github.io/
 date: 11-30-2026
@@ -79,7 +77,7 @@ sst <- rast(list.files(
 
 ```{r}
 # ======= Plot raw data =======
-plot(eez, main = "EEZ")
+plot(eez, xlab = "EEZ")
 plot(sst, main = "SST")
 plot(depth, main = "Depth")
 ```
@@ -87,14 +85,13 @@ plot(depth, main = "Depth")
 Before any analysis could be conducted I first reprojected ad resampled the data to ensure that all of the coordinate reference systems (CRS) and the resolutions matched. The data was projected in WGS84
 
 ```{r}
+#| warning: false
+#| message: false
 # ======= Reproject =======
 # use project because sst is a raster to make the CRSs match
 depth <- project(depth, crs(sst))
 eez <- st_transform(eez, crs(depth))
 
-# Check crs
-crs(eez) == crs(depth)
-crs(sst) == crs(depth)
 ```
 
 ```{r}
@@ -113,18 +110,10 @@ depth_crop <- crop(depth, sst_c)
 # ======= Resampling =======
 # resolutions match using bilinear resampling method
 depth_resampled <- resample(depth_crop, sst_c, method = "bilinear")
-
-cat("After resampling:\n")
-cat("Resolutions match:", all(res(depth_resampled) == res(sst_c)), "\n")
-cat(
-  "Origins match:    ",
-  all(round(origin(depth_resampled), 8) == round(origin(sst_c), 8)),
-  "\n"
-)
-cat("Extents match:    ", ext(depth_resampled) == ext(sst_c), "\n")
-
 ```
 
+
+Next, I reclassified to find areas that are suitable both in depth and in sea surface temperature. This first reclassification is representative of the suitable habitat for oysters, a species very common on California's coast. Oysters live in depths of 0-70m below sea level and in temperatures ranging 11-30º C ([SeaLifeBase](https://www.sealifebase.ca/search.php)).
 ```{r}
 # ======= Reclassify for suitable area =======
 # ---------------- Depth reclassification ---------------------
@@ -161,15 +150,43 @@ combined <- c(sst_rcl, depth_rcl)
 ```
 
 
+After cleaning and reclassifying, I honed in on the suitable areas by stacking and multiplying the reclassified rasters. 
+```{r}
+# find suitable locations with lapp
+# multiply both of the reclassified
+
+# Stack them, then apply a multiplication
+# function of the two rasters as arguments
+suitable <- lapp(combined, fun = function(sst_rcl, depth_rcl) {
+  sst_rcl * depth_rcl
+})
+
+# rasterize the eez data and make sure the
+# dimensions/extents are correct using mask()
+eez_rast <- rasterize(eez, suitable, field = "rgn_id")
+suitable <- mask(suitable, eez_rast)
+
+# find the physical areas in km using cellSize()
+suitable_areas <- cellSize(suitable, unit = "km", mask = TRUE)
+
+# make sure dims and exts are correct
+suitable_zone_mask <- mask(suitable_areas, suitable, maskvalues = 0)
+
+# sum the total suitable areas using zonal()
+zone <- zonal(suitable_zone_mask, eez_rast, fun = "sum", na.rm = TRUE)
+```
+
+
+
 
 To achieve a visual of possible 
 
-### Results
+## Results
 ![Oyster Suitable Habitats](Oyster.png)
 ![Shrimp Suitable Habitats](Shrimp.png)
 
 
-### Conclusions and next steps
+## Conclusions and next steps
 
 
 
