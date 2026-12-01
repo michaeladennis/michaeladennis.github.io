@@ -58,14 +58,20 @@ Here we can see the raw data:
 
 # Load data
 
-eez <- read_sf(here("/Users/michaela/github/michaeladennis.github.io/posts/2026-11-EDS223-blog/data/wc_regions_clean.shp"))
+eez <- read_sf(here(
+  "/Users/michaela/github/michaeladennis.github.io/posts/2026-11-EDS223-blog/data/wc_regions_clean.shp"
+))
 
-depth <- rast(here("/Users/michaela/github/michaeladennis.github.io/posts/2026-11-EDS223-blog/data/depth.tif"))
+depth <- rast(here(
+  "/Users/michaela/github/michaeladennis.github.io/posts/2026-11-EDS223-blog/data/depth.tif"
+))
 
 
 # stack the rasters in the call for the data
 sst <- rast(list.files(
-  here("/Users/michaela/github/michaeladennis.github.io/posts/2026-11-EDS223-blog/data"),
+  here(
+    "/Users/michaela/github/michaeladennis.github.io/posts/2026-11-EDS223-blog/data"
+  ),
   pattern = "average_annual_sst",
   full.names = TRUE
 ))
@@ -103,7 +109,7 @@ sst_c <- mean_sst - 273.15
 # ======= Crop =======
 # crop rasters to match extents
 depth_crop <- crop(depth, sst_c)
- 
+
 # ======= Resampling =======
 # resolutions match using bilinear resampling method
 depth_resampled <- resample(depth_crop, sst_c, method = "bilinear")
@@ -176,7 +182,7 @@ suitable_zone_mask <- mask(suitable_areas, suitable, maskvalues = 0)
 
 # sum the total suitable areas using zonal()
 zone <- zonal(suitable_zone_mask, eez_rast, fun = "sum", na.rm = TRUE)
- 
+
 
 # ======= Plot suitable area =======
 
@@ -191,8 +197,10 @@ oyster <- tm_basemap("Esri.OceanBasemap") + # basemap
   tm_polygons(
     fill = "area",
     fill_alpha = 0.7,
-    fill.scale = tm_scale_intervals(values = "brewer.yl_gn",
-                                breaks = c(0, 1000, 2000, 3000, 4000, 5000)),
+    fill.scale = tm_scale_intervals(
+      values = "brewer.yl_gn",
+      breaks = c(0, 1000, 2000, 3000, 4000, 5000)
+    ),
     # fill by suitable area scale
     fill.legend = tm_legend(
       title = "Total suitable area (km^2)"
@@ -326,11 +334,27 @@ return(map)
 To achieve a visual of suitable potential habitat areas I used the function above with the habitat traits of two commonly consumed species: oysters (again) and shrimp.
 
 ![Oyster Suitable Habitats](Oyster.png)
+
+Using this analysis we find that Oyster aquaculture would fare best off the coast of Central California where suitable area is around 4,000 km². This is likely due to more suitable temperatures in cool conditions as well as the shelf in the San Francisco Bay and Monterey Bay area. 
+
+
 ![Shrimp Suitable Habitats](Shrimp.png)
 
+From this map we find that Shrimp aquaculture would fare best off the coast of Washington where suitable area is between 4,000 and 5,000 km². California Shrimp live in depths of 5-50 m below sea level and in temperatures ranging 8-20º C ([SeaLifeBase](https://www.sealifebase.ca/search.php)). The Washington coast harbors more suitable temperatures in a colder climate as well as shallower waters. 
 
-## Conclusions and next steps
 
+## Conclusions, limitations, and next steps
+
+Exclusive Economic Zones on the West Coast of the US could be suited to developing marine aquaculture. Based on mean SST (2008–2012) and depth thresholds in the maps created above, we can see that Central California has the most suitable habitat for Oysters and Washington for California Shrimp. Both of these EEZs ranked highest with over 4,000 km² of total suitable area for each species. The two species differ in EEZ rankings due to significant differences in temperature ranges.
+
+### Limitations
+
+There are several important limitations to consider within this analysis. First, we only consider two variables, depth and temperature. This is crucial because there are many aspects of climate that play a large role in the suitability of a species' habitat. Gentry et al.  considered factors like ship traffic and dissolved oxygen, which could drastically change the outcomes of this analysis. Additionally, here we take the mean sea surface temperature. This could potentially hide extreme values that would render an area unsuitable. For example, a 5-year average will not show a hot summer that could kill marine stock. Another limitation to consider is that this analysis utilized bilinear resampling, which smooths depth values near the threshold edges, again changing the outcomes for each species of interest.
+
+
+### Implications and next steps
+
+Central California contains the most suitable area for oysters (~4,300 km², 2.2% of the EEZ), while Washington ranks highest for California Shrimp (~4,000 km²). This difference is likely driven by temperature, since the climate becomes cooler further North along the coast. However, because this analysis considers only SST and depth, these results identify where aquaculture is environmentally possible, not where it is practical.
 
 
 # References
