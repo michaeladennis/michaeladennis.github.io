@@ -13,6 +13,9 @@ citation:
 image: divecatch.jpg
 draft: false
 code-fold: true
+execute:
+  warning: false
+  message: false
 ---
 
 
