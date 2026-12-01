@@ -80,6 +80,74 @@ crs(eez) == crs(depth)
 crs(sst) == crs(depth)
 ```
 
+```{r}
+#| echo: false
+# take mean temps
+mean_sst <- mean(sst, na.rm = TRUE)
+sst_c <- mean_sst - 273.15
+```
+
+
+```{r}
+#| echo: false
+
+# crop rasters to match extents
+depth_crop <- crop(depth, sst_c)
+```
+
+```{r}
+
+# resolutions match using bilinear resampling method
+depth_resampled <- resample(depth_crop, sst_c, method = "bilinear")
+
+cat("After resampling:\n")
+cat("Resolutions match:", all(res(depth_resampled) == res(sst_c)), "\n")
+cat(
+  "Origins match:    ",
+  all(round(origin(depth_resampled), 8) == round(origin(sst_c), 8)),
+  "\n"
+)
+cat("Extents match:    ", ext(depth_resampled) == ext(sst_c), "\n")
+
+```
+
+```{r}
+# Reclassify for suitable area
+# ---------------- Depth reclassification ---------------------
+# define a reclassification matrix
+rcl_dep <- matrix(
+  c(
+    -Inf,
+    -70,
+    0,
+    -70,
+    0,
+    1,
+    0,
+    Inf,
+    0
+  ),
+  ncol = 3,
+  byrow = TRUE
+)
+
+# Apply the matrix to reclassify the raster, making all cells 0 or 1
+depth_rcl <- terra::classify(depth_resampled, rcl = rcl_dep)
+
+# --------------- SST Reclassification ----------------
+# reclassify for suitable area
+# Define a reclassification matrix
+rcl_sst <- matrix(c(-Inf, 11, 0, 11, 30, 1, 30, Inf, 0), ncol = 3, byrow = TRUE)
+
+# Apply the matrix to reclassify the raster, making all cells 0 or 1
+sst_rcl <- terra::classify(sst_c, rcl = rcl_sst)
+
+# combine the two reclassified rasters
+combined <- c(sst_rcl, depth_rcl)
+```
+
+
+
 To achieve a visual of possible 
 
 ### Results
