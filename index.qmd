@@ -1,5 +1,5 @@
 ---
-title: "Michaela Dennis"
+title: "Michaela Dennis 🌱"
 image: images/casual_headshot.jpg
 toc: false
 about: 
@@ -24,7 +24,7 @@ I graduated from UCLA in 2026 with a B.S. in Environmental Science with a concen
 
 ### About me 🌿
 I am interested in conserving and restoring Earth's vital ecosystems while incorporating indigenous ecological knowledge.
-In my free time I love to read, be active, and explore the outdoors! 🌱
+In my free time I love to read, be active, and explore the outdoors! 
 
 ### Reach me at the links below! ⬇ 
 
