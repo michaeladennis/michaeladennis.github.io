@@ -14,7 +14,8 @@ image: aquaculture.jpg
 draft: false
 ---
 
-
+![Aquaculture in California](aquaculture.jpg)
+Image source: [NOAA](https://www.seafoodnews.com/Story/1290494/NOAA-Proposes-New-Aquaculture-Opportunity-Areas-in-California-and-Gulf-of-Mexico)
 # Prioritizing Aquaculture
 This analysis serves to determine ideal regions of marine aquaculture for various species off the coast of California based on geophysical factors as well as maritime boundaries. 
 
