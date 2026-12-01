@@ -245,6 +245,7 @@ eez_zones |>
 
 Following this step, I made a function with species, temperature, and depth as inputs so that this workflow could be repeated and applied to any animal species of choice. 
 
+
  ```{r}
 #| fig-width: 7
 #| fig-height: 8
