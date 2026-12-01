@@ -15,7 +15,7 @@ execute:
 
 
 ![Aquaculture](aquaculture.jpg)
-Image source: [National Geographic](https://www.seafoodnews.com/Story/1290494/NOAA-Proposes-New-Aquaculture-Opportunity-Areas-in-California-and-Gulf-of-Mexico)
+Image: [National Geographic](https://www.seafoodnews.com/Story/1290494/NOAA-Proposes-New-Aquaculture-Opportunity-Areas-in-California-and-Gulf-of-Mexico)
 
 # Overview
 **Which Exclusive Economic Zones (EEZ) on the West Coast of the US are best suited to developing marine aquaculture for several species of oyster?**
@@ -27,7 +27,7 @@ As global populations and food demand increase, we near an exhaustion point wher
 The data was accessed as follows:
 
 - EEZ data can be found at [Marineregions.org](https://www.marineregions.org/eez.php). EEZs are maritime boundaries to separate sections of the ocean without the abstractness of using only the names of waters (e.g. the Caspian Sea, the Pacific ocean).
-- Bathymetry data can be found at [GEBCO.net](https://www.gebco.net/data_and_products/gridded_bathymetry_data/#area). General Bathymetric Chart of the Oceans (GEBCO) provides that data characterizes the depth of the ocean.
+- Bathymetry data can be found at [GEBCO.net](https://www.gebco.net/data_and_products/gridded_bathymetry_data/#area). General Bathymetric Chart of the Oceans (GEBCO) provides data that characterizes the depth of the ocean.
 - Sea Surface Temperature (SST) data can be found on the [National Oceanographic and Atmospheric Association (NOAA) website](https://coralreefwatch.noaa.gov/product/5km/index_5km_ssta.php). Sea surface temeprature data came from the NOAA Coral Reef Watch where global SST is recorded using remotely sensed data.
 
 Our data consists of three components: EEZ boundaries, a bathymetry raster, and the SST raster. 
@@ -111,6 +111,8 @@ depth_resampled <- resample(depth_crop, sst_c, method = "bilinear")
 
 
 Next, I reclassified to find areas that are suitable both in depth and in sea surface temperature. This first reclassification is representative of the suitable habitat for oysters, a species very common on California's coast. Oysters live in depths of 0-70m below sea level and in temperatures ranging 11-30º C ([SeaLifeBase](https://www.sealifebase.ca/search.php)).
+When the rasters are reclassified, the cells are either 0 or 1. 0 signifies that the cell does not match the criteria for suitability (matching the depth and temperature requirements) and 1 signifies that it does.
+
 ```{r}
 # ======= Reclassify for suitable area =======
 # ---------------- Depth reclassification ---------------------
@@ -147,8 +149,11 @@ combined <- c(sst_rcl, depth_rcl)
 ```
 
 
-After cleaning and reclassifying, I honed in on the suitable areas by stacking and multiplying the reclassified rasters. 
+After cleaning and reclassifying, I honed in on the suitable areas by stacking and multiplying the reclassified rasters. Multiplying keeps only the cells that are suitable for both temperature and depth. In this step, I was also able to mask the rasters to keep only the cells inside of the EEZs. After accounting for the true area each cell covers, I calculated the total suitable area in each EEZ to store it in a new raster. From there I created a map showing the suitable area as well as table ranking the California EEZs by amount of suitable area.
+
 ```{r}
+#| fig-width: 7
+#| fig-height: 8
 # find suitable locations with lapp
 # multiply both of the reclassified
 
@@ -171,14 +176,155 @@ suitable_zone_mask <- mask(suitable_areas, suitable, maskvalues = 0)
 
 # sum the total suitable areas using zonal()
 zone <- zonal(suitable_zone_mask, eez_rast, fun = "sum", na.rm = TRUE)
+ 
+
+# ======= Plot suitable area =======
+
+# Join zones with suitable areas to the eez
+#  outlines by region id so we know where has the most suitable habitat area
+eez_zones <- left_join(eez, zone, by = "rgn_id") |>
+  arrange(desc(area)) # largest suitable area first
+
+# map it
+oyster <- tm_basemap("Esri.OceanBasemap") + # basemap
+  tm_shape(eez_zones) + # outline the economic zones
+  tm_polygons(
+    fill = "area",
+    fill_alpha = 0.7,
+    fill.scale = tm_scale_intervals(values = "brewer.yl_gn",
+                                breaks = c(0, 1000, 2000, 3000, 4000, 5000)),
+    # fill by suitable area scale
+    fill.legend = tm_legend(
+      title = "Total suitable area (km^2)"
+    )
+  ) +
+  tm_title("Suitable Habitat Areas for Oyster", size = 1.25) +
+  tm_scalebar(
+    position = tm_pos_out(
+      "center",
+      "bottom"
+    )
+  ) +
+  tm_compass(
+    position = tm_pos_in(
+      "left",
+      "bottom"
+    )
+  )
+oyster
+```
+
+```{r}
+# make a table for the data
+eez_zones |>
+  st_drop_geometry() |>
+  select(rgn_id, area, area_km2, rgn) |>
+  arrange(desc(area)) |>
+  mutate(pct_suitable = area / area_km2 * 100) |>
+  kable(
+    digits = 1,
+    col.names = c(
+      "EEZ Region",
+      "Suitable Area (km²)",
+      "Total EEZ Area (km²)",
+      "Suitable (%)",
+      "Region Name"
+    ),
+    caption = "Suitable oyster aquaculture area by West Coast EEZ",
+    booktabs = TRUE
+  ) |>
+  kable_styling(latex_options = c("striped", "hold_position"))
 ```
 
 
+Following this step, I made a function with species, temperature, and depth as inputs so that this workflow could be repeated and applied to any animal species of choice. 
 
+ ```{r}
+#| fig-width: 7
+#| fig-height: 8
+ suitable_eez_map <- function(
+  species_name, min_temp, max_temp, min_depth, max_depth) 
+  {
+  # Validate inputs
+  if (min_temp >= max_temp) stop("min_temp must be less than max_temp")
+  if (min_depth >= max_depth) stop("min_depth must be less than max_depth")
+  if (min_depth < 0) stop("Enter depths as positive meters below sea level")
 
-To achieve a visual of possible 
+  # Reclassify SST 
+  rcl_temp <- matrix(c(-Inf, min_temp, 0, 
+                min_temp, max_temp, 1,  
+                max_temp, Inf, 0),
+              ncol = 3, byrow = TRUE)
+              # Apply the matrix to reclassify the raster, 
+              # making all cells 0 or 1
+temp_rcl <- terra::classify(sst_c, rcl = rcl_temp)
+
+  # Reclassify depth 
+  rcl_bathym <- matrix(c(-Inf, -max_depth, 0,
+                       -max_depth, -min_depth, 1,
+                       -min_depth,  Inf, 0),
+                     ncol = 3, byrow = TRUE)
+              # Apply the matrix to reclassify the raster, 
+              # making all cells 0 or 1
+bathym_rcl <- terra::classify(depth_resampled, rcl = rcl_bathym)
+
+  # Combine conditions 
+depth_sst <- c(bathym_rcl, temp_rcl)
+
+  # Suitable area per EEZ 
+  # mask to eez_rast, cellSize(), mask out 0s, zonal(sum)
+  suitable <- lapp(depth_sst, fun = function(temp_rcl, bathym_rcl) {
+  temp_rcl * bathym_rcl
+})
+
+# rasterize the eez data and mask along with suitable areas
+eez_rast <- rasterize(eez, suitable, field = "rgn_id")
+suitable <- mask(suitable, eez_rast)
+
+suitable_areas <- cellSize(suitable, unit = "km", mask = TRUE)
+suitable_zone_mask <- mask(suitable_areas, suitable, maskvalues = 0)
+
+zone <- zonal(suitable_zone_mask, eez_rast, fun = "sum", na.rm = TRUE)
+
+  # Join and map
+eez_zones <- left_join(eez, zone, by = "rgn_id") |>
+  arrange(desc(area)) # largest suitable area first
+
+map <- tm_basemap("Esri.OceanBasemap") +
+  tm_shape(eez_zones) +
+  tm_polygons(
+    fill = "area",
+    fill_alpha = 0.7,
+    fill.scale = tm_scale_intervals(values = "brewer.yl_gn",
+                                breaks = c(0, 1000, 2000, 3000, 4000, 5000)),
+    fill.legend = tm_legend(
+      title = "Total suitable area (km^2)"
+    )
+  ) +
+  tm_title(paste("Suitable Habitat Areas for ", species_name), size = 1.25) +
+  tm_scalebar(
+    position = tm_pos_out(
+      "center",
+      "bottom"
+    )
+  ) +
+  tm_compass(
+    position = tm_pos_in(
+      "left",
+      "bottom"
+    )
+  )
+
+  # Return
+return(map)
+
+}
+ ```
 
 ## Results
+
+To achieve a visual of suitable potential habitat areas I used the function above with the habitat traits of two commonly consumed species: oysters (again) and shrimp.
+
 ![Oyster Suitable Habitats](Oyster.png)
 ![Shrimp Suitable Habitats](Shrimp.png)
 
