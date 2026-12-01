@@ -1,9 +1,6 @@
 ---
 title: "Prioritizing Potential Aquaculture"
 description: "Determining ideal regions of marine aquaculture off the coast of California."
-author:
-    affiliation: Master of Environmental Data Science Program @ The Bren School (UCSB) 
-    affiliation-url: https://ucsb-meds.github.io/
 date: 11-30-2026
 categories: [Quarto, R, MEDS, Geospatial]
 citation:
