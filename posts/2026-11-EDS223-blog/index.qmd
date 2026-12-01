@@ -15,20 +15,20 @@ execute:
 
 
 ![Aquaculture](aquaculture.jpg)
-Image: [National Geographic](https://www.seafoodnews.com/Story/1290494/NOAA-Proposes-New-Aquaculture-Opportunity-Areas-in-California-and-Gulf-of-Mexico)
+Image: [National Geographic](https://www.nationalgeographic.com/foodfeatures/aquaculture/)
 
 # Overview
 **Which Exclusive Economic Zones (EEZ) on the West Coast of the US are best suited to developing marine aquaculture for several species of oyster?**
 
 ## Purpose 
-As global populations and food demand increase, we near an exhaustion point where arable land can no longer sustain human sustenance needs (Röös et al., 2017). With heightening pressures, many suggest turning to aquaculture as an alternative to livestock. Gentry et al. found that global seafood demand could be met with less than 1% of the global ocean area, while considering various limiting factors. California, as a hub for marine biodiversity, is a vital region to investigate when assessing which areas to potentially prioritize for aquaculture.  
+As global populations and food demand increase, we near an exhaustion point where arable land can no longer sustain human sustenance needs (Röös et al., 2017). With heightening pressures, many suggest turning to aquaculture as an alternative to livestock. Gentry et al. found that global seafood demand could be met with less than 0.015% of the global ocean area, while considering various limiting factors. California, as a hub for marine biodiversity, is a vital region to investigate when assessing which areas to potentially prioritize for aquaculture.  
 
 ## Data exploration and preparation
 The data was accessed as follows:
 
-- EEZ data can be found at [Marineregions.org](https://www.marineregions.org/eez.php). EEZs are maritime boundaries to separate sections of the ocean without the abstractness of using only the names of waters (e.g. the Caspian Sea, the Pacific ocean).
+- EEZ data can be found at [Marineregions.org](https://www.marineregions.org/eez.php). EEZs are maritime boundaries to separate sections of the ocean without the abstractness of using only the names of waters (e.g. the Caspian Sea, the Pacific Ccean).
 - Bathymetry data can be found at [GEBCO.net](https://www.gebco.net/data_and_products/gridded_bathymetry_data/#area). General Bathymetric Chart of the Oceans (GEBCO) provides data that characterizes the depth of the ocean.
-- Sea Surface Temperature (SST) data can be found on the [National Oceanographic and Atmospheric Association (NOAA) website](https://coralreefwatch.noaa.gov/product/5km/index_5km_ssta.php). Sea surface temeprature data came from the NOAA Coral Reef Watch where global SST is recorded using remotely sensed data.
+- Sea Surface Temperature (SST) data can be found on the [National Oceanographic and Atmospheric Administration (NOAA) website](https://coralreefwatch.noaa.gov/product/5km/index_5km_ssta.php). Sea surface temperature data came from the NOAA Coral Reef Watch where global SST is recorded using remotely sensed data.
 
 Our data consists of three components: EEZ boundaries, a bathymetry raster, and the SST raster. 
 ```{r}
@@ -85,13 +85,12 @@ plot(sst, main = "SST")
 plot(depth, main = "Depth")
 ```
 
-Before any analysis could be conducted I first reprojected ad resampled the data to ensure that all of the coordinate reference systems (CRS) and the resolutions matched. The data was projected in WGS84
+Before any analysis could be conducted I first reprojected and resampled the data to ensure that all of the coordinate reference systems (CRS) and the resolutions matched. The data was projected in WGS84.
 
 ```{r}
 #| warning: false
 #| message: false
 # ======= Reproject =======
-# use project because sst is a raster to make the CRSs match
 depth <- project(depth, crs(sst))
 eez <- st_transform(eez, crs(depth))
 
@@ -155,7 +154,7 @@ combined <- c(sst_rcl, depth_rcl)
 ```
 
 
-After cleaning and reclassifying, I honed in on the suitable areas by stacking and multiplying the reclassified rasters. Multiplying keeps only the cells that are suitable for both temperature and depth. In this step, I was also able to mask the rasters to keep only the cells inside of the EEZs. After accounting for the true area each cell covers, I calculated the total suitable area in each EEZ to store it in a new raster. From there I created a map showing the suitable area as well as table ranking the California EEZs by amount of suitable area.
+After cleaning and reclassifying, I narrowed down to the suitable areas by stacking and multiplying the reclassified rasters. Multiplying keeps only the cells that are suitable for both temperature and depth. In this step, I was also able to mask the rasters to keep only the cells inside of the EEZs. After accounting for the true area each cell covers, I calculated the total suitable area in each EEZ to store it in a new data frame. From there I created a map showing the suitable area as well as a table ranking the California EEZs by amount of suitable area.
 
 ```{r}
 #| fig-width: 7
@@ -203,7 +202,7 @@ oyster <- tm_basemap("Esri.OceanBasemap") + # basemap
     ),
     # fill by suitable area scale
     fill.legend = tm_legend(
-      title = "Total suitable area (km^2)"
+      title = "Total suitable area (km²)"
     )
   ) +
   tm_title("Suitable Habitat Areas for Oyster", size = 1.25) +
@@ -226,17 +225,16 @@ oyster
 # make a table for the data
 eez_zones |>
   st_drop_geometry() |>
-  select(rgn_id, area, area_km2, rgn) |>
+  select(rgn, area, area_km2) |>
   arrange(desc(area)) |>
   mutate(pct_suitable = area / area_km2 * 100) |>
   kable(
     digits = 1,
     col.names = c(
-      "EEZ Region",
+      "EEZ Region", # 4 names, same order
       "Suitable Area (km²)",
       "Total EEZ Area (km²)",
-      "Suitable (%)",
-      "Region Name"
+      "Suitable (%)"
     ),
     caption = "Suitable oyster aquaculture area by West Coast EEZ",
     booktabs = TRUE
@@ -306,10 +304,10 @@ map <- tm_basemap("Esri.OceanBasemap") +
     fill.scale = tm_scale_intervals(values = "brewer.yl_gn",
                                 breaks = c(0, 1000, 2000, 3000, 4000, 5000)),
     fill.legend = tm_legend(
-      title = "Total suitable area (km^2)"
+      title = "Total suitable area (km²)"
     )
   ) +
-  tm_title(paste("Suitable Habitat Areas for ", species_name), size = 1.25) +
+  tm_title(paste("Suitable Habitat Areas for", species_name), size = 1.25) +
   tm_scalebar(
     position = tm_pos_out(
       "center",
@@ -335,34 +333,34 @@ To achieve a visual of suitable potential habitat areas I used the function abov
 
 ![Oyster Suitable Habitats](Oyster.png)
 
-Using this analysis we find that Oyster aquaculture would fare best off the coast of Central California where suitable area is around 4,000 km². This is likely due to more suitable temperatures in cool conditions as well as the shelf in the San Francisco Bay and Monterey Bay area. 
+Using this analysis we find that oyster aquaculture would fare best off the coast of Central California where suitable area is around 4,4,373 km². This is likely due to more suitable temperatures in cool conditions as well as the shelf in the San Francisco Bay and Monterey Bay area. 
 
 
 ![Shrimp Suitable Habitats](Shrimp.png)
 
-From this map we find that Shrimp aquaculture would fare best off the coast of Washington where suitable area is between 4,000 and 5,000 km². California Shrimp live in depths of 5-50 m below sea level and in temperatures ranging 8-20º C ([SeaLifeBase](https://www.sealifebase.ca/search.php)). The Washington coast harbors more suitable temperatures in a colder climate as well as shallower waters. 
+From this map we find that shrimp aquaculture would fare best off the coast of Washington where suitable area is between 4,000 and 5,000 km². California Shrimp live in depths of 5-50 m below sea level and in temperatures ranging 8-20º C ([SeaLifeBase](https://www.sealifebase.ca/search.php)). The Washington coast harbors more suitable temperatures in a colder climate as well as shallower waters. 
 
 
 ## Conclusions, limitations, and next steps
 
-Exclusive Economic Zones on the West Coast of the US could be suited to developing marine aquaculture. Based on mean SST (2008–2012) and depth thresholds in the maps created above, we can see that Central California has the most suitable habitat for Oysters and Washington for California Shrimp. Both of these EEZs ranked highest with over 4,000 km² of total suitable area for each species. The two species differ in EEZ rankings due to significant differences in temperature ranges.
+Exclusive Economic Zones on the West Coast of the US could be suited to developing marine aquaculture. Based on mean SST (2008–2012) and depth thresholds in the maps created above, we can see that Central California has the most suitable habitat for Oysters and Washington for California Shrimp. Both of these EEZs ranked highest with over 4,000 km² of total suitable area for each species. The two species differ in EEZ rankings likely due to differences in temperature tolerance.
 
 ### Limitations
 
-There are several important limitations to consider within this analysis. First, we only consider two variables, depth and temperature. This is crucial because there are many aspects of climate that play a large role in the suitability of a species' habitat. Gentry et al.  considered factors like ship traffic and dissolved oxygen, which could drastically change the outcomes of this analysis. Additionally, here we take the mean sea surface temperature. This could potentially hide extreme values that would render an area unsuitable. For example, a 5-year average will not show a hot summer that could kill marine stock. Another limitation to consider is that this analysis utilized bilinear resampling, which smooths depth values near the threshold edges, again changing the outcomes for each species of interest.
+There are several important limitations to consider within this analysis. First, we only consider two variables, depth and temperature. This is crucial because there are many environmental and human factors that play a large role in the suitability of a species' habitat. Gentry et al. considered factors like ship traffic and dissolved oxygen, which could drastically change the outcomes of this analysis. Additionally, here we take the mean sea surface temperature. This could potentially hide extreme values that would render an area unsuitable. For example, a 5-year average will not show a hot summer that could kill marine stock. Another limitation to consider is that this analysis utilized bilinear resampling, which smooths depth values near the threshold edges, again changing the outcomes for each species of interest.
 
 
 ### Implications and next steps
 
-Central California contains the most suitable area for oysters (~4,300 km², 2.2% of the EEZ), while Washington ranks highest for California Shrimp (~4,000 km²). This difference is likely driven by temperature, since the climate becomes cooler further North along the coast. However, because this analysis considers only SST and depth, these results identify where aquaculture is environmentally possible, not where it is practical.
+Central California contains the most suitable area for oysters (4,373 km², 2.2% of the EEZ), while Washington ranks highest for California Shrimp (~4,000 km²). This difference is likely driven by temperature, since the climate becomes cooler further up the coast. However, because this analysis considers only SST and depth, these results identify where aquaculture is environmentally possible, not where it is practical. In future investigations I would strongly recommend including more variables to accurately represent truly suitable areas. This could include some of the aforementioned variables, as well as additional environmental layers. It could be beneficial to consider different climate scenarios to minimize potential costs in the case of extreme weather patterns. This analysis could serve as a building block for a meaningful mapping strategy for marine aquaculture planning as we meet global needs and transition to a more sustainable world.
 
 
 # References
 1. Röös, E., Bajželj, B., Smith, P., Patel, M., Little, D., & Garnett, T. (2017). Greedy or needy? Land use and climate impacts of food in 2050 under different livestock futures. Global Environmental Change, 47, 1-12. https://doi.org/10.1016/j.gloenvcha.2017.09.001
 2. Gentry, R.R., Froehlich, H.E., Grimm, D. et al. Mapping the global potential for marine aquaculture. Nat Ecol Evol 1, 1317–1324 (2017). https://doi.org/10.1038/s41559-017-0257-9 
-3. “Marine Regions.” Www.Marineregions.Org, https://www.marineregions.org/eez.php. Accessed 5 Nov. 2026.
+3. “Marine Regions.” www.marineregions.Org, https://www.marineregions.org/eez.php. Accessed 5 Nov. 2026.
 4. “NOAA Coral Reef Watch Daily Global 5Km Satellite Coral Bleaching Heat Stress SST Anomaly Product (Version 3.1).” Coralreefwatch.Noaa.Gov, https://coralreefwatch.noaa.gov/product/5km/index_5km_ssta.php. Accessed 5 Nov. 2026.
-5. “Gridded Bathymetry Data (General Bathymetric Chart of the Oceans)..” Gebco, https://www.gebco.net/data_and_products/gridded_bathymetry_data/. Accessed 5 Nov. 2026.
-6.  “Search SeaLifeBase.” Www.Sealifebase.Ca, https://www.sealifebase.ca. Accessed 5 Nov. 2026.
+5. “Gridded Bathymetry Data (General Bathymetric Chart of the Oceans).” Gebco, https://www.gebco.net/data_and_products/gridded_bathymetry_data/. Accessed 5 Nov. 2026.
+6.  “Search SeaLifeBase.” www.sealifebase.Ca, https://www.sealifebase.ca. Accessed 5 Nov. 2026.
 
 
