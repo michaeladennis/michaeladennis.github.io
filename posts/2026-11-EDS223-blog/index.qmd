@@ -34,9 +34,11 @@ The necessary data can be accessed as follows:
 
 ## Data exploration and preparation
 
-Our data consists of three components: EEZ boundaries, a bathymetry raster, and the SST raster.  Before any analysis could be conducted I first reprojected ad resampled the data to ensure that all of the coordinate reference systems (CRS) and the resolutions matched. The data was project in WGS84
+Our data consists of three components: EEZ boundaries, a bathymetry raster, and the SST raster.  Before any analysis could be conducted I first reprojected ad resampled the data to ensure that all of the coordinate reference systems (CRS) and the resolutions matched. The data was projected in WGS84
 
 ```{r}
+#| warning: false
+#| message: false
 #| echo: false
 # Load packages and data
 
