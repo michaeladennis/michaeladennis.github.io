@@ -28,17 +28,14 @@ Image source: [National Geographic](https://www.seafoodnews.com/Story/1290494/NO
 ## Purpose 
 As global populations and food demand increase, we near an exhaustion point where arable land can no longer sustain human sustenance needs (Röös et al., 2017). With heightening pressures, many suggest turning to aquaculture as an alternative to livestock. Gentry et al. found that global seafood demand could be met with less than 1% of the global ocean area, while considering various limiting factors. California, as a hub for marine biodiversity, is a vital region to investigate when assessing which areas to potentially prioritize for aquaculture.  
 
-## Data
-The necessary data can be accessed as follows:
+## Data exploration and preparation
+The data was accessed as follows:
 
 - EEZ data can be found at [Marineregions.org](https://www.marineregions.org/eez.php). EEZs are maritime boundaries to separate sections of the ocean without the abstractness of using only the names of waters (e.g. the Caspian Sea, the Pacific ocean).
 - Bathymetry data can be found at [GEBCO.net](https://www.gebco.net/data_and_products/gridded_bathymetry_data/#area). General Bathymetric Chart of the Oceans (GEBCO) provides that data characterizes the depth of the ocean.
 - Sea Surface Temperature (SST) data can be found on the [National Oceanographic and Atmospheric Association (NOAA) website](https://coralreefwatch.noaa.gov/product/5km/index_5km_ssta.php). Sea surface temeprature data came from the NOAA Coral Reef Watch where global SST is recorded using remotely sensed data.
 
-## Data exploration and preparation
-
-Our data consists of three components: EEZ boundaries, a bathymetry raster, and the SST raster.  Before any analysis could be conducted I first reprojected ad resampled the data to ensure that all of the coordinate reference systems (CRS) and the resolutions matched. The data was projected in WGS84
-
+Our data consists of three components: EEZ boundaries, a bathymetry raster, and the SST raster. 
 ```{r}
 #| warning: false
 #| message: false
@@ -58,6 +55,12 @@ library(terra)
 library(here)
 set_theme(theme_bw())
 
+```
+
+Here we can see the raw data: 
+```{r}
+#| echo: false
+
 # Load data
 
 eez <- read_sf(here("/Users/michaela/github/michaeladennis.github.io/posts/2026-11-EDS223-blog/data/wc_regions_clean.shp"))
@@ -73,7 +76,18 @@ sst <- rast(list.files(
 ))
 ```
 
+
 ```{r}
+# ======= Plot raw data =======
+plot(eez, main = "EEZ")
+plot(sst, main = "SST")
+plot(depth, main = "Depth")
+```
+
+Before any analysis could be conducted I first reprojected ad resampled the data to ensure that all of the coordinate reference systems (CRS) and the resolutions matched. The data was projected in WGS84
+
+```{r}
+# ======= Reproject =======
 # use project because sst is a raster to make the CRSs match
 depth <- project(depth, crs(sst))
 eez <- st_transform(eez, crs(depth))
@@ -92,14 +106,11 @@ sst_c <- mean_sst - 273.15
 
 
 ```{r}
-#| echo: false
-
+# ======= Crop =======
 # crop rasters to match extents
 depth_crop <- crop(depth, sst_c)
-```
-
-```{r}
-
+ 
+# ======= Resampling =======
 # resolutions match using bilinear resampling method
 depth_resampled <- resample(depth_crop, sst_c, method = "bilinear")
 
@@ -115,7 +126,7 @@ cat("Extents match:    ", ext(depth_resampled) == ext(sst_c), "\n")
 ```
 
 ```{r}
-# Reclassify for suitable area
+# ======= Reclassify for suitable area =======
 # ---------------- Depth reclassification ---------------------
 # define a reclassification matrix
 rcl_dep <- matrix(
