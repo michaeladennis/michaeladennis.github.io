@@ -85,16 +85,7 @@ plot(sst, main = "SST")
 plot(depth, main = "Depth")
 ```
 
-Before any analysis could be conducted I first reprojected and resampled the data to ensure that all of the coordinate reference systems (CRS) and the resolutions matched. The data was projected in WGS84.
-
-```{r}
-#| warning: false
-#| message: false
-# ======= Reproject =======
-depth <- project(depth, crs(sst))
-eez <- st_transform(eez, crs(depth))
-
-```
+Before any analysis could be conducted I first reprojected, cropped, and resampled the data to ensure that all of the coordinate reference systems (CRS) and the resolutions matched. The data was projected in WGS84.
 
 ```{r}
 #| echo: false
@@ -105,6 +96,12 @@ sst_c <- mean_sst - 273.15
 
 
 ```{r}
+#| warning: false
+#| message: false
+# ======= Reproject =======
+depth <- project(depth, crs(sst))
+eez <- st_transform(eez, crs(depth))
+
 # ======= Crop =======
 # crop rasters to match extents
 depth_crop <- crop(depth, sst_c)
