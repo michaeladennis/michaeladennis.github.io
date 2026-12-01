@@ -240,7 +240,7 @@ eez_zones |>
 ```
 
 
-Following this step, I made a function with species, temperature, and depth as inputs so that this workflow could be repeated and applied to any animal species of choice. 
+Following this step, I made a function with species, temperature, and depth as inputs so that this workflow could be repeated and applied to any animal species. 
 
 
  ```{r}
@@ -327,11 +327,11 @@ return(map)
 
 ## Results
 
-To achieve a visual of suitable potential habitat areas I used the function above with the habitat traits of two commonly consumed species: oysters (again) and shrimp.
+To achieve a visual of suitable potential habitat areas I used the function above with the habitat traits of two commonly consumed species: oysters (again to ensure the function works as anticipated) and shrimp.
 
 ![Oyster Suitable Habitats](Oyster.png)
 
-Using this analysis we find that oyster aquaculture would fare best off the coast of Central California where suitable area is around 4,4,373 km². This is likely due to more suitable temperatures in cool conditions as well as the shelf in the San Francisco Bay and Monterey Bay area. 
+Using this analysis we find that oyster aquaculture would fare best off the coast of Central California where suitable area is around 4,373 km². This is likely due to more suitable temperatures in cool conditions as well as the shelf in the San Francisco Bay and Monterey Bay area. 
 
 
 ![Shrimp Suitable Habitats](Shrimp.png)
@@ -354,11 +354,12 @@ Central California contains the most suitable area for oysters (4,373 km², 2.2%
 
 
 # References
-1. Röös, E., Bajželj, B., Smith, P., Patel, M., Little, D., & Garnett, T. (2017). Greedy or needy? Land use and climate impacts of food in 2050 under different livestock futures. Global Environmental Change, 47, 1-12. https://doi.org/10.1016/j.gloenvcha.2017.09.001
-2. Gentry, R.R., Froehlich, H.E., Grimm, D. et al. Mapping the global potential for marine aquaculture. Nat Ecol Evol 1, 1317–1324 (2017). https://doi.org/10.1038/s41559-017-0257-9 
-3. “Marine Regions.” www.marineregions.Org, https://www.marineregions.org/eez.php. Accessed 5 Nov. 2026.
-4. “NOAA Coral Reef Watch Daily Global 5Km Satellite Coral Bleaching Heat Stress SST Anomaly Product (Version 3.1).” Coralreefwatch.Noaa.Gov, https://coralreefwatch.noaa.gov/product/5km/index_5km_ssta.php. Accessed 5 Nov. 2026.
-5. “Gridded Bathymetry Data (General Bathymetric Chart of the Oceans).” Gebco, https://www.gebco.net/data_and_products/gridded_bathymetry_data/. Accessed 5 Nov. 2026.
-6.  “Search SeaLifeBase.” www.sealifebase.Ca, https://www.sealifebase.ca. Accessed 5 Nov. 2026.
+1. BOURNE, J. (2019). How to farm a better fish. National Geographic. https://www.nationalgeographic.com/foodfeatures/aquaculture/
+2. Röös, E., Bajželj, B., Smith, P., Patel, M., Little, D., & Garnett, T. (2017). Greedy or needy? Land use and climate impacts of food in 2050 under different livestock futures. Global Environmental Change, 47, 1-12. https://doi.org/10.1016/j.gloenvcha.2017.09.001
+3. Gentry, R.R., Froehlich, H.E., Grimm, D. et al. Mapping the global potential for marine aquaculture. Nat Ecol Evol 1, 1317–1324 (2017). https://doi.org/10.1038/s41559-017-0257-9 
+4. “Marine Regions.” www.marineregions.Org, https://www.marineregions.org/eez.php. Accessed 5 Nov. 2026.
+5. “NOAA Coral Reef Watch Daily Global 5Km Satellite Coral Bleaching Heat Stress SST Anomaly Product (Version 3.1).” Coralreefwatch.Noaa.Gov, https://coralreefwatch.noaa.gov/product/5km/index_5km_ssta.php. Accessed 5 Nov. 2026.
+6. “Gridded Bathymetry Data (General Bathymetric Chart of the Oceans).” Gebco, https://www.gebco.net/data_and_products/gridded_bathymetry_data/. Accessed 5 Nov. 2026.
+7.  “Search SeaLifeBase.” www.sealifebase.Ca, https://www.sealifebase.ca. Accessed 5 Nov. 2026.
 
 
