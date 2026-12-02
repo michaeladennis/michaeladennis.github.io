@@ -1,0 +1,39 @@
+---
+title: "False colors - Eaton and Palisades Fires"
+description: "Creating a false color image of the fires using remotely sensed data."
+date: today
+categories: [Quarto, Python, MEDS, Geospatial]
+citation:
+  url: https://michaeladennis.github.io/posts/2026-11-EDS220-blog/
+image: palisadesfire.webp
+draft: false
+code-fold: true
+execute:
+  warning: false
+  message: false
+---
+
+![Map of 2025 LA Wildfires](palisadesfire.webp)
+[Photo from AP News](https://apnews.com/article/los-angeles-wildfires-by-numbers-palisades-altadena-9c077a61ab1482638d12885db76dce49)
+
+# About
+
+The Eaton and Palisades fires were a pair of wildfires that occurred in January of 2025 in Los Angeles County. The fires displaced thousands of people and destroyed over 16,000 structures (UCLA Lewis Center). These two fires hold great significance as their combined impact devastated homes and habitats alike. In additional to anthropogenic effects, the fires had serious implications for the local wildlife in the Santa Monica Mountain Range.  
+This analysis creates a false color image of the fires using remotely sensed data to showcase the fire scar. This is crucial to environmental monitoring which has the power to inform policy and conservation efforts.
+
+
+### Highlights of analysis:
+List of highlights of analysis (3 or 4 highlights). What do you consider to be the most important techniques used or insights from the analysis?
+### Dataset descriptions:
+Describe the datasets you used and provide proper citations or references.
+### Link to GitHub repository:
+Include a link to your GitHub repository at the top of the post. The repository should be presentation-ready and contain the full, detailed analysis.
+### Organized data analysis sections:
+Break the analysis into logical sections.
+Include only the most relevant code.
+Aim for a clean, professional layout with properly formatted code snippets and images.
+### Final visualizations:
+Showcase your main visualizations with clear captions. Follow each visualization with a description explaining takeaways and relevance.
+
+## References
+1. superadmin. (2026, April 3). The Palisades and Eaton fires: Neighborhood data and potential housing market effects. UCLA Lewis Center for Regional Policy Studies. https://lewis.ucla.edu/research/the-palisades-and-eaton-fires-neighborhood-data-and-potential-housing-market-effects/

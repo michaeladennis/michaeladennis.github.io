@@ -49,6 +49,20 @@
     "text": "Conclusions, limitations, and next steps\nExclusive Economic Zones on the West Coast of the US could be suited to developing marine aquaculture. Based on mean SST (2008–2012) and depth thresholds in the maps created above, we can see that Central California has the most suitable habitat for Oysters and Washington for California Shrimp. Both of these EEZs ranked highest with over 4,000 km² of total suitable area for each species. The two species differ in EEZ rankings likely due to differences in temperature tolerance.\n\nLimitations\nThere are several important limitations to consider within this analysis. First, we only consider two variables, depth and temperature. This is crucial because there are many environmental and human factors that play a large role in the suitability of a species’ habitat. Gentry et al. considered factors like ship traffic and dissolved oxygen, which could drastically change the outcomes of this analysis. Additionally, here we take the mean sea surface temperature. This could potentially hide extreme values that would render an area unsuitable. For example, a 5-year average will not show a hot summer that could kill marine stock. Another limitation to consider is that this analysis utilized bilinear resampling, which smooths depth values near the threshold edges, again changing the outcomes for each species of interest.\n\n\nImplications and next steps\nCentral California contains the most suitable area for oysters (4,373 km², 2.2% of the EEZ), while Washington ranks highest for California Shrimp (~4,000 km²). This difference is likely driven by temperature, since the climate becomes cooler further up the coast. However, because this analysis considers only SST and depth, these results identify where aquaculture is environmentally possible, not where it is practical. In future investigations I would strongly recommend including more variables to accurately represent truly suitable areas. This could include some of the aforementioned variables, as well as additional environmental layers. It could be beneficial to consider different climate scenarios to minimize potential costs in the case of extreme weather patterns. This analysis could serve as a building block for a meaningful mapping strategy for marine aquaculture planning as we meet global needs and transition to a more sustainable world."
   },
   {
+    "objectID": "posts/2026-12-EDS220-blog/index.html",
+    "href": "posts/2026-12-EDS220-blog/index.html",
+    "title": "False colors - Eaton and Palisades Fires",
+    "section": "",
+    "text": "Photo from AP News"
+  },
+  {
+    "objectID": "posts/2026-12-EDS220-blog/index.html#references",
+    "href": "posts/2026-12-EDS220-blog/index.html#references",
+    "title": "False colors - Eaton and Palisades Fires",
+    "section": "References",
+    "text": "References\n\nsuperadmin. (2026, April 3). The Palisades and Eaton fires: Neighborhood data and potential housing market effects. UCLA Lewis Center for Regional Policy Studies. https://lewis.ucla.edu/research/the-palisades-and-eaton-fires-neighborhood-data-and-potential-housing-market-effects/"
+  },
+  {
     "objectID": "posts/2026-11-04-test-blog/index.html",
     "href": "posts/2026-11-04-test-blog/index.html",
     "title": "My first blog post :)",
@@ -74,6 +88,6 @@
     "href": "posts.html",
     "title": "My blog",
     "section": "",
-    "text": "Prioritizing Potential Aquaculture\n\n\n\nQuarto\n\nR\n\nMEDS\n\nGeospatial\n\n\n\nDetermining ideal regions of marine aquaculture off the coast of California.\n\n\n\nMichaela Dennis\n\n\nNov 30, 2026\n\n\n\n\n\n\n\n\n\n\n\n\n\nMy first blog post :)\n\n\n\nQuarto\n\nR\n\nMEDS\n\nGeospatial\n\n\n\nA short description that appears on the listing page\n\n\n\nMichaela Dennis\n\n\nNov 4, 2026\n\n\n\n\n\n\nNo matching items"
+    "text": "False colors - Eaton and Palisades Fires\n\n\n\nQuarto\n\nPython\n\nMEDS\n\nGeospatial\n\n\n\nCreating a false color image of the fires using remotely sensed data.\n\n\n\nMichaela Dennis\n\n\nDec 1, 2026\n\n\n\n\n\n\n\n\n\n\n\n\n\nPrioritizing Potential Aquaculture\n\n\n\nQuarto\n\nR\n\nMEDS\n\nGeospatial\n\n\n\nDetermining ideal regions of marine aquaculture off the coast of California.\n\n\n\nMichaela Dennis\n\n\nNov 30, 2026\n\n\n\n\n\n\n\n\n\n\n\n\n\nMy first blog post :)\n\n\n\nQuarto\n\nR\n\nMEDS\n\nGeospatial\n\n\n\nA short description that appears on the listing page\n\n\n\nMichaela Dennis\n\n\nNov 4, 2026\n\n\n\n\n\n\nNo matching items"
   }
 ]
