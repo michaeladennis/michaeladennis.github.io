@@ -25,21 +25,24 @@ This analysis creates a false color image of the fires using remotely sensed dat
 
 ### Highlights of analysis:
 List of highlights of analysis (3 or 4 highlights). What do you consider to be the most important techniques used or insights from the analysis?
+
 ### Dataset descriptions:
 Describe the datasets you used and provide proper citations or references.
 
-### Data exploration and preparation
+# Data exploration and preparation
 
 This first part of this analysis uses two datasets. The first is a simplified collection of bands (red, green, blue, near-infrared and shortwave infrared) from the Landsat Collection 2 Level-2 corrected surface reflectance data, collected by the Landsat 8 satellite.
 
 The data was retrieved from Microsoft Planetary Computer data and clipped to an area surrounding the Eaton and Palisades fire perimeters. 
 
-The second dataset will be fire perimeters for the Eaton and Palisades fires. There are several datasets with this information online. You will need to independently select one from a reputable source (it may be more than one file).
+The second dataset will be fire perimeters for the Eaton and Palisades fires. They came from LA County's [geohub website](https://geohub.lacity.org/maps/ad51845ea5fb4eb483bc2a7c38b2370c/about).
 
+
+##  Import packages and data
 ```{python}
 # | warning: false
 # | message: false
-# | echo: false
+
 
 import os 
 import numpy as np
@@ -53,7 +56,64 @@ import rioxarray as rioxr
 
 eaton = gpd.read_file('/Users/michaela/github/eds220/eds220-hwk4/data/Eaton_Perimeter_20250121/Eaton_Perimeter_20250121.shp')
 palisades = gpd.read_file('/Users/michaela/github/eds220/eds220-hwk4/data/Palisades_Perimieter_20250121/Palisades_Perimieter_20250121.shp')
+
+# Import landsat file
+fp = os.path.join('/Users/michaela/github/eds220/eds220-hwk4/data/landsat8-2025-02-23-palisades-eaton.nc')
+landsat = xr.open_dataset(fp)
 ```
+
+## Investigate fire perimeter data 
+
+With the three datasets, we first need to make sure they are compatible. Compatible in this context means making sure that the CRS's match and they contain everything that we are looking for.
+
+```{python}
+# Check out the CRS
+print('Eaton boundary CRS: ', eaton.crs)
+print('Palisades boundary CRS: ', palisades.crs)
+
+# Check out the geometries
+print('Eaton boundary geometry: ', eaton.geometry)
+print('Palisades boundary geometry: ', palisades.geometry)
+
+# Use .is_geographic and .is_projected to see what type the CRSs are for both the Eaton and Palisades fires 
+
+print('(Eaton) Is geogrpahic? ', eaton.crs.is_geographic)
+print('(Palisades) Is geogrpahic? ', palisades.crs.is_geographic)
+
+print('(Eaton) Is projected: ', eaton.crs.is_projected)
+print('(Palisades) Is projected: ', palisades.crs.is_projected)
+```
+
+From this, we learn that the Eaton and the Palisades boundaries are both multipolygon geometries (vectors) with the same geographic CRS: EPSG:4269. 
+
+## Landsat data exploration
+
+Next, it is important that we perform the same checks on the Landsat data's attributes.
+
+```{python}
+# Check to see if landsat has a CRS
+print('Landsat CRS: ', landsat.rio.crs)
+```
+
+From this output, we can tell something is incorrect. Landsat should have a CRS, but it likely just got lost in the data. To fix this we can investigate the data and see where the CRS might be. Once we find it we can restore it using the command `.rio.write_crs()`.
+
+```{python}
+# Check where the geospatial data is hidden in the landsat data
+landsat.head()
+landsat['spatial_ref'].crs_wkt
+
+# Update CRS from the hidden geospatial info
+crs = landsat.spatial_ref.crs_wkt
+landsat = landsat.rio.write_crs(crs)
+
+# Check the updated CRS
+print('Updated landsat CRS: ', landsat.rio.crs)
+```
+
+Now that we have reinstated the CRS we can move on to creating an image.
+
+## True color image
+
 
 ### Link to GitHub repository:
 Include a link to your GitHub repository at the top of the post. The repository should be presentation-ready and contain the full, detailed analysis.

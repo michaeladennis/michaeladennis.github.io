@@ -29,6 +29,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -181,9 +216,18 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#about" id="toc-about" class="nav-link active" data-scroll-target="#about">About</a>
   <ul class="collapse">
   <li><a href="#highlights-of-analysis" id="toc-highlights-of-analysis" class="nav-link" data-scroll-target="#highlights-of-analysis">Highlights of analysis:</a></li>
-  <li><a href="#data-exploration-and-preparation" id="toc-data-exploration-and-preparation" class="nav-link" data-scroll-target="#data-exploration-and-preparation">Data exploration and preparation</a></li>
+  <li><a href="#dataset-descriptions" id="toc-dataset-descriptions" class="nav-link" data-scroll-target="#dataset-descriptions">Dataset descriptions:</a></li>
+  </ul></li>
+  <li><a href="#data-exploration-and-preparation" id="toc-data-exploration-and-preparation" class="nav-link" data-scroll-target="#data-exploration-and-preparation">Data exploration and preparation</a>
+  <ul class="collapse">
+  <li><a href="#import-packages-and-data" id="toc-import-packages-and-data" class="nav-link" data-scroll-target="#import-packages-and-data">Import packages and data</a></li>
+  <li><a href="#investigate-fire-perimeter-data" id="toc-investigate-fire-perimeter-data" class="nav-link" data-scroll-target="#investigate-fire-perimeter-data">Investigate fire perimeter data</a></li>
+  <li><a href="#landsat-data-exploration" id="toc-landsat-data-exploration" class="nav-link" data-scroll-target="#landsat-data-exploration">Landsat data exploration</a></li>
+  <li><a href="#true-color-image" id="toc-true-color-image" class="nav-link" data-scroll-target="#true-color-image">True color image</a>
+  <ul class="collapse">
   <li><a href="#link-to-github-repository" id="toc-link-to-github-repository" class="nav-link" data-scroll-target="#link-to-github-repository">Link to GitHub repository:</a></li>
   <li><a href="#final-visualizations" id="toc-final-visualizations" class="nav-link" data-scroll-target="#final-visualizations">Final visualizations:</a></li>
+  </ul></li>
   <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a>
   <ul class="collapse">
   <li><a href="#data" id="toc-data" class="nav-link" data-scroll-target="#data">Data</a></li>
@@ -206,14 +250,115 @@ ul.task-list li input[type="checkbox"] {
 This analysis creates a false color image of the fires using remotely sensed data to showcase the fire scar. This is crucial to environmental monitoring which has the power to inform policy and conservation efforts.</p>
 <section id="highlights-of-analysis" class="level3">
 <h3 class="anchored" data-anchor-id="highlights-of-analysis">Highlights of analysis:</h3>
-<p>List of highlights of analysis (3 or 4 highlights). What do you consider to be the most important techniques used or insights from the analysis? ### Dataset descriptions: Describe the datasets you used and provide proper citations or references.</p>
+<p>List of highlights of analysis (3 or 4 highlights). What do you consider to be the most important techniques used or insights from the analysis?</p>
 </section>
-<section id="data-exploration-and-preparation" class="level3">
-<h3 class="anchored" data-anchor-id="data-exploration-and-preparation">Data exploration and preparation</h3>
+<section id="dataset-descriptions" class="level3">
+<h3 class="anchored" data-anchor-id="dataset-descriptions">Dataset descriptions:</h3>
+<p>Describe the datasets you used and provide proper citations or references.</p>
+</section>
+</section>
+<section id="data-exploration-and-preparation" class="level1">
+<h1>Data exploration and preparation</h1>
 <p>This first part of this analysis uses two datasets. The first is a simplified collection of bands (red, green, blue, near-infrared and shortwave infrared) from the Landsat Collection 2 Level-2 corrected surface reflectance data, collected by the Landsat 8 satellite.</p>
 <p>The data was retrieved from Microsoft Planetary Computer data and clipped to an area surrounding the Eaton and Palisades fire perimeters.</p>
-<p>The second dataset will be fire perimeters for the Eaton and Palisades fires. There are several datasets with this information online. You will need to independently select one from a reputable source (it may be more than one file).</p>
+<p>The second dataset will be fire perimeters for the Eaton and Palisades fires. They came from LA County’s <a href="https://geohub.lacity.org/maps/ad51845ea5fb4eb483bc2a7c38b2370c/about">geohub website</a>.</p>
+<section id="import-packages-and-data" class="level2">
+<h2 class="anchored" data-anchor-id="import-packages-and-data">Import packages and data</h2>
+<div id="6cf5a8dc" class="cell" data-message="false" data-execution_count="1">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os </span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> geopandas <span class="im">as</span> gpd</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> xarray <span class="im">as</span> xr    </span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> rioxarray <span class="im">as</span> rioxr</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># fire boundaries</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>eaton <span class="op">=</span> gpd.read_file(<span class="st">'/Users/michaela/github/eds220/eds220-hwk4/data/Eaton_Perimeter_20250121/Eaton_Perimeter_20250121.shp'</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>palisades <span class="op">=</span> gpd.read_file(<span class="st">'/Users/michaela/github/eds220/eds220-hwk4/data/Palisades_Perimieter_20250121/Palisades_Perimieter_20250121.shp'</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Import landsat file</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>fp <span class="op">=</span> os.path.join(<span class="st">'/Users/michaela/github/eds220/eds220-hwk4/data/landsat8-2025-02-23-palisades-eaton.nc'</span>)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>landsat <span class="op">=</span> xr.open_dataset(fp)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
 </section>
+<section id="investigate-fire-perimeter-data" class="level2">
+<h2 class="anchored" data-anchor-id="investigate-fire-perimeter-data">Investigate fire perimeter data</h2>
+<p>With the three datasets, we first need to make sure they are compatible. Compatible in this context means making sure that the CRS’s match and they contain everything that we are looking for.</p>
+<div id="2beb652f" class="cell" data-execution_count="2">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Check out the CRS</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Eaton boundary CRS: '</span>, eaton.crs)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Palisades boundary CRS: '</span>, palisades.crs)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Check out the geometries</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Eaton boundary geometry: '</span>, eaton.geometry)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Palisades boundary geometry: '</span>, palisades.geometry)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Use .is_geographic and .is_projected to see what type the CRSs are for both the Eaton and Palisades fires </span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'(Eaton) Is geogrpahic? '</span>, eaton.crs.is_geographic)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'(Palisades) Is geogrpahic? '</span>, palisades.crs.is_geographic)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'(Eaton) Is projected: '</span>, eaton.crs.is_projected)</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'(Palisades) Is projected: '</span>, palisades.crs.is_projected)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Eaton boundary CRS:  EPSG:4269
+Palisades boundary CRS:  EPSG:4269
+Eaton boundary geometry:  0    MULTIPOLYGON (((-118.10093 34.16680, -118.1008...
+Name: geometry, dtype: geometry
+Palisades boundary geometry:  0    MULTIPOLYGON (((-118.51974 34.02996, -118.5198...
+Name: geometry, dtype: geometry
+(Eaton) Is geogrpahic?  True
+(Palisades) Is geogrpahic?  True
+(Eaton) Is projected:  False
+(Palisades) Is projected:  False</code></pre>
+</div>
+</div>
+<p>From this, we learn that the Eaton and the Palisades boundaries are both multipolygon geometries (vectors) with the same geographic CRS: EPSG:4269.</p>
+</section>
+<section id="landsat-data-exploration" class="level2">
+<h2 class="anchored" data-anchor-id="landsat-data-exploration">Landsat data exploration</h2>
+<p>Next, it is important that we perform the same checks on the Landsat data’s attributes.</p>
+<div id="fd5da725" class="cell" data-execution_count="3">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Check to see if landsat has a CRS</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Landsat CRS: '</span>, landsat.rio.crs)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Landsat CRS:  None</code></pre>
+</div>
+</div>
+<p>From this output, we can tell something is incorrect. Landsat should have a CRS, but it likely just got lost in the data. To fix this we can investigate the data and see where the CRS might be. Once we find it we can restore it using the command <code>.rio.write_crs()</code>.</p>
+<div id="c96139e8" class="cell" data-execution_count="4">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Check where the geospatial data is hidden in the landsat data</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>landsat.head()</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>landsat[<span class="st">'spatial_ref'</span>].crs_wkt</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Update CRS from the hidden geospatial info</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>crs <span class="op">=</span> landsat.spatial_ref.crs_wkt</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>landsat <span class="op">=</span> landsat.rio.write_crs(crs)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Check the updated CRS</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Updated landsat CRS: '</span>, landsat.rio.crs)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Updated landsat CRS:  EPSG:32611</code></pre>
+</div>
+</div>
+<p>Now that we have reinstated the CRS we can move on to creating an image.</p>
+</section>
+<section id="true-color-image" class="level2">
+<h2 class="anchored" data-anchor-id="true-color-image">True color image</h2>
 <section id="link-to-github-repository" class="level3">
 <h3 class="anchored" data-anchor-id="link-to-github-repository">Link to GitHub repository:</h3>
 <p>Include a link to your GitHub repository at the top of the post. The repository should be presentation-ready and contain the full, detailed analysis.</p>
@@ -221,6 +366,7 @@ This analysis creates a false color image of the fires using remotely sensed dat
 <section id="final-visualizations" class="level3">
 <h3 class="anchored" data-anchor-id="final-visualizations">Final visualizations:</h3>
 <p>Showcase your main visualizations with clear captions. Follow each visualization with a description explaining takeaways and relevance.</p>
+</section>
 </section>
 <section id="references" class="level2">
 <h2 class="anchored" data-anchor-id="references">References</h2>
