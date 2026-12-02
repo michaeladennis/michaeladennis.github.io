@@ -6,7 +6,7 @@ categories: [Quarto, Python, MEDS, Geospatial]
 citation:
   url: https://michaeladennis.github.io/posts/2026-11-EDS220-blog/
 image: palisadesfire.webp
-draft: false
+draft: true
 code-fold: true
 execute:
   warning: false
@@ -17,13 +17,14 @@ execute:
 [Photo from AP News](https://apnews.com/article/los-angeles-wildfires-by-numbers-palisades-altadena-9c077a61ab1482638d12885db76dce49)
 [Github repository](https://github.com/michaeladennis/eds220-hwk4)
 
-# About
+# Part 1
+## About
 
 The Eaton and Palisades fires were a pair of wildfires that occurred in January of 2025 in Los Angeles County. The fires displaced thousands of people and destroyed over 16,000 structures (UCLA Lewis Center). These two fires hold great significance as their combined impact devastated homes and habitats alike. In additional to anthropogenic effects, the fires had serious implications for the local wildlife in the Santa Monica Mountain Range.  
 This analysis creates a false color image of the fires using remotely sensed data to showcase the fire scar. This is crucial to environmental monitoring which has the power to inform policy and conservation efforts.
 
 
-### Highlights of analysis
+#### Highlights of analysis
 
 This analysis transforms geospatial data to create a clean and comprehensible visualization that could be used to inform environmental decision-making processes. Some of the key skills to achieve this outcome include: 
 
@@ -33,7 +34,7 @@ This analysis transforms geospatial data to create a clean and comprehensible vi
 
 With these three tools it is possible to use geospatial data to create informative graphics, like the ones in this blog. 
 
-# Data exploration and preparation
+## Data exploration and preparation
 
 This first part of this analysis uses two datasets. The first is a simplified collection of bands (red, green, blue, near-infrared and shortwave infrared) from the Landsat Collection 2 Level-2 corrected surface reflectance data, collected by the Landsat 8 satellite.
 **include details on what each of the bands is that are used in this blog**
@@ -44,7 +45,7 @@ The data was retrieved from Microsoft Planetary Computer data and clipped to an 
 The fire boundaries for the Eaton and Palisades fires come from LA County's [geohub website](https://geohub.lacity.org/maps/ad51845ea5fb4eb483bc2a7c38b2370c/about). Both boundaries are shapefiles from CAL FIRE's Historical Fire Perimeter dataset. 
 
 
-##  Import packages and data
+###  Import packages and data
 ```{python}
 # | warning: false
 # | message: false
@@ -68,7 +69,7 @@ fp = os.path.join('/Users/michaela/github/eds220/eds220-hwk4/data/landsat8-2025-
 landsat = xr.open_dataset(fp)
 ```
 
-## Explore fire perimeter data 
+### Explore fire perimeter data 
 
 With the three datasets, we first need to make sure they are compatible. Compatible in this context means making sure that the CRS's match and they contain everything that we are looking for.
 
@@ -92,7 +93,7 @@ print('(Palisades) Is projected: ', palisades.crs.is_projected)
 
 From this, we learn that the Eaton and the Palisades boundaries are both multipolygon geometries (vectors) with the same geographic CRS: EPSG:4269. 
 
-## Landsat data exploration
+### Landsat data exploration
 
 Next, it is important that we perform the same checks on the Landsat data's attributes.
 
@@ -133,7 +134,7 @@ print('Updated landsat CRS: ', landsat.rio.crs)
 
 Now that we have reinstated the CRS we can move on to creating an image.
 
-# True color image
+## True color image
 
 To plot an image we will need the true color bands of Landsat: Red, Green, and Blue (RGB), in that order. We can use the `.to_dataarray()` and `.plot.imshow()` commands to stack the bands into a single data array and plot a preliminary image to see what we are working with. It is important here that we include the `robust=True`, as it prevents any unusually large values, or bright pixels (like clouds) do not wash out the image,
 
@@ -167,7 +168,7 @@ landsat[['red', 'green', 'blue']].to_dataarray().fillna(0).plot.imshow(robust=Tr
 Before correcting for NAs we recieved the warning `invalid value encountered in cast
   xx = (xx * 255).astype(np.uint8)`. As we plot, each of the cell values is taken as a number and plotted as an RGB value. When we have NAs in our dataset the code is not able to properly plot in the way we want it to. The second output has no warning and prints a clean image because all of the missing values have been converted to 0s, which will alow them to go through the necessary operations to be plotted.
 
-# False color image
+## False color image
 
 To plot the false color image we can use a similar process to the true color image, except this time we select the infrared and red bands: shortwave infrared (swir22), near-infrared (nir08), and red, in that order.
 
@@ -178,7 +179,7 @@ landsat[['swir22', 'nir08', 'red']].to_dataarray().plot.imshow(robust=True)
 
 Now that we have the basis for a false color image, we can begin to put the pieces together to create a false color image of the Eaton and Palisades Fires highlighting the fire scars.
 
-# Map
+## Map
 
 We must make sure all three of the data have the same CRS.
 
@@ -218,14 +219,42 @@ ax.set_title("Eaton and Palisades Fires", fontsize=14, fontweight='bold')
 plt.show()
 ```
 
+##### Figure description
+
 Our final map presents what we set out for: a false color image of the two fires highlighting their scars. Using false color imagery we can clearly see the gaps in vegetation within the two perimeters. In this analysis we visualize short-wave infrared as red, near-infrared as green, and red as blue. The areas surrounding both boundaries show vibrant green, representing high surface reflectance values associated with vegetation (near-infrared). The false color allows us to see the extent of damage dealt from the wildfires.
 
 
-### Link to GitHub repository:
-Include a link to your GitHub repository at the top of the post. The repository should be presentation-ready and contain the full, detailed analysis.
 
-### Final visualizations:
-Showcase your main visualizations with clear captions. Follow each visualization with a description explaining takeaways and relevance.
+# Part 2
+## About
+
+The Eaton and Palisades fires were a pair of wildfires that occurred in January of 2025 in Los Angeles County. The fires displaced thousands of people and destroyed over 16,000 structures (UCLA Lewis Center). These two fires hold great significance as their combined impact devastated homes and habitats alike. In additional to anthropogenic effects, the fires had serious implications for the local wildlife in the Santa Monica Mountain Range.  
+This analysis creates a false color image of the fires using remotely sensed data to showcase the fire scar. This is crucial to environmental monitoring which has the power to inform policy and conservation efforts.
+
+
+#### Highlights of analysis
+
+This analysis transforms geospatial data to create a clean and comprehensible visualization that could be used to inform environmental decision-making processes. Some of the key skills to achieve this outcome include: 
+
+- Data exploration
+- Data wrangling
+- Data visualization
+
+With these three tools it is possible to use geospatial data to create informative graphics, like the ones in this blog. 
+
+## Data exploration and preparation
+
+This first part of this analysis uses two datasets. The first is a simplified collection of bands (red, green, blue, near-infrared and shortwave infrared) from the Landsat Collection 2 Level-2 corrected surface reflectance data, collected by the Landsat 8 satellite.
+**include details on what each of the bands is that are used in this blog**
+
+
+The data was retrieved from Microsoft Planetary Computer data and clipped to an area surrounding the Eaton and Palisades fire perimeters. 
+
+The fire boundaries for the Eaton and Palisades fires come from LA County's [geohub website](https://geohub.lacity.org/maps/ad51845ea5fb4eb483bc2a7c38b2370c/about). Both boundaries are shapefiles from CAL FIRE's Historical Fire Perimeter dataset. 
+
+
+###  Import packages and data
+
 
 # References
 
