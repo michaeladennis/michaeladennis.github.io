@@ -228,24 +228,16 @@ Our final map presents what we set out for: a false color image of the two fires
 # Part 2
 ## About
 
-The Eaton and Palisades fires were a pair of wildfires that occurred in January of 2025 in Los Angeles County. The fires displaced thousands of people and destroyed over 16,000 structures (UCLA Lewis Center). These two fires hold great significance as their combined impact devastated homes and habitats alike. In additional to anthropogenic effects, the fires had serious implications for the local wildlife in the Santa Monica Mountain Range.  
-This analysis creates a false color image of the fires using remotely sensed data to showcase the fire scar. This is crucial to environmental monitoring which has the power to inform policy and conservation efforts.
+The Eaton and Palisades fires affected both humans and wildlife. The fires burned through man-made structures, the open wilderness, and all of the spaces in between. This analysis attempts to find what was on the ground before the fires, how much of the burned area was trees, shrubs and grasses, and how much was buildings and roads. We answer these questions by combining the fire boundaries with a land cover map from the Microsoft Planetary Computer. 
 
-
-#### Highlights of analysis
-
-This analysis transforms geospatial data to create a clean and comprehensible visualization that could be used to inform environmental decision-making processes. Some of the key skills to achieve this outcome include: 
-
-- Data exploration
-- Data wrangling
-- Data visualization
-
-With these three tools it is possible to use geospatial data to create informative graphics, like the ones in this blog. 
 
 ## Data exploration and preparation
 
-This first part of this analysis uses two datasets. The first is a simplified collection of bands (red, green, blue, near-infrared and shortwave infrared) from the Landsat Collection 2 Level-2 corrected surface reflectance data, collected by the Landsat 8 satellite.
-**include details on what each of the bands is that are used in this blog**
+
+- **Land cover:** Impact Observatory 10 m Annual Land Use Land Cover (9-class) V2 maps, accessed through the Microsoft Planetary Computer (MPC) STAC catalog.
+- **Fire perimeters:** Eaton and Palisades fires, January 2025.
+- **California state boundary.**
+- **Land cover class labels:** a CSV with the code, name and official color of each class.
 
 
 The data was retrieved from Microsoft Planetary Computer data and clipped to an area surrounding the Eaton and Palisades fire perimeters. 
@@ -254,6 +246,19 @@ The fire boundaries for the Eaton and Palisades fires come from LA County's [geo
 
 
 ###  Import packages and data
+
+```{python}
+
+import geopandas as gpd
+import rioxarray as rioxr
+from shapely import box # for polygons
+
+import pystac_client # for browisng spatiotemporal asset catalogs
+import planetary_computer # this one too
+
+from IPython.display import Image # importing a single function to display an image
+import matplotlib.patches as mpatches
+```
 
 
 # References
