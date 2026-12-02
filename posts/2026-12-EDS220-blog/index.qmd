@@ -247,6 +247,9 @@ The fire boundaries for the Eaton and Palisades fires come from LA County's [geo
 
 ###  Import packages and data
 
+Since we are working heavily with geospatial data we will reuse some of Python's spatial libraries as well as some we have not yet used. In Part 1 we used data from the Planetary Data catalog. Part 2 will also use data from the MPC as well as the package for browsing spatiotemporal asset catalogs. The `pystac_client` package provides similar tools.
+
+
 ```{python}
 import pandas as pd
 import geopandas as gpd
@@ -258,8 +261,6 @@ import planetary_computer # this one too
 
 from IPython.display import Image # importing a single function to display an image
 import matplotlib.patches as mpatches
-
-# UPDATE THIS AS NEEDED SO YOU CAN IMPORT THE DATA
 
 # Fire perimeters
 eaton = gpd.read_file(os.path.join('/Users/michaela/github/michaeladennis.github.io/posts/2026-12-EDS220-blog/data/Eaton_Perimeter_20250121/Eaton_Perimeter_20250121.shp')
@@ -274,7 +275,10 @@ ca = gpd.read_file(os.path.join('/Users/michaela/github/michaeladennis.github.io
 labels = pd.read_csv(os.path.join('/Users/michaela/github/michaeladennis.github.io/posts/2026-12-EDS220-blog/data/io-lulc-9-class-labels.csv'))
 ```
 
-Explore
+
+### Explore the data 
+
+Now that we have loaded the necessary packages and data we need to understand what we are working with.
 
 ```{python}
 print(eaton.crs)
@@ -282,14 +286,14 @@ print(eaton.shape)
 eaton.plot()
 ```
 
-Create a bounding box
+Since the goal is to find the land cover data within the fire boundaries we need to create a bounding box. If we focus on the Eaton fire we can create a list of the coordiantes using the `total_bounds` function. 
 
 ```{python}
 # Create list of bounding box coords for search in 4326 CRS
 eaton_bbox= list(eaton.to_crs('epsg:4326').total_bounds)
 ```
 
-Connect to the MPC catalog. The collection ID for the land cover data is `io-lulc-annual-v02`:
+Now, we need to connect to the MPC catalog to search for what we need. The fires happened in 2025, but the mist recent map in the catalog is from 2023, so we will search for land cover in 2023 in our bounding box. The collection ID for the land cover data is `io-lulc-annual-v02`:
 
 ```{python}
 # Open MPC data catalog
@@ -312,18 +316,26 @@ for item in items:
     print(item.id, item.properties['start_datetime'], item.properties['end_datetime'])
 ```
 
+We should only be getting one item (one year), but we got two, 2022 and 2023. Each map covers a full year, from January 1 to January 1 of the next year. The 2022 map ends on January 1, 2023, so it also matches our search for 2023. 
 
+Check out the 2023 map by indexing. 
 
 ```{python}
 # Select the 2023 map (first item)
 item = items[0]
+
+# Make sure the map we isolated is the one we want (2023)
 assert item.properties['start_datetime'].startswith('2023')
 
 # display pre-rendered image
 Image(url=item.assets['rendered_preview'].href, width=600)
 ```
 
-This image is a little too big for the eaton and palisades fire, we should zoom in
+This image is a little too big for the eaton and palisades fire, we should zoom in later. For now we can transition to exploring the raster.
+
+#### Explore raster
+
+Open the raster from the 2023 map `item`. 
 
 ```{python}
 # Access the raster data from item
@@ -331,6 +343,10 @@ lulc = rioxr.open_rasterio(item.assets['data'].href)
 lulc
 # 3 dims -> band, x, y
 ```
+
+Here band is a third dimension of the raster. `rioxarray` adds a band dimension, even in cases where the raster only has one band. We can remove it using `.squeeze`. Removing it transforms it to a two-dimensional array with only x and y, making it simpler to index and pass to other functions.
+
+It is also important to check the raster's data type and CRS. 
 
 ```{python}
 # Remove length 1 dimension (band) and its coordinate using squeeze
@@ -340,6 +356,8 @@ print("Sizes of dimensions:", dict(lulc.sizes))
 print("Data type:", lulc.dtype)
 print("CRS:", lulc.rio.crs)
 ```
+
+Now that we have this information, we can see where the raster is with respect to the Eaton fire boundary and California state boundary:
 
 ```{python}
 # Create GeoDataFrame from raster bounding box
@@ -361,6 +379,10 @@ eaton.to_crs(ca.crs).plot(ax=ax, color='red')
 
 plt.show()
 ```
+
+The raster covers a large area, much larger than the fire perimeter. Since we are using the land cover statistics within the fire boundary, we clip it.
+
+#### Clip raster
 
 ```{python}
 # Match CRSs and verify update
