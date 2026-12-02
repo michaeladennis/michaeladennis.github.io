@@ -23,19 +23,25 @@ The Eaton and Palisades fires were a pair of wildfires that occurred in January 
 This analysis creates a false color image of the fires using remotely sensed data to showcase the fire scar. This is crucial to environmental monitoring which has the power to inform policy and conservation efforts.
 
 
-### Highlights of analysis:
-List of highlights of analysis (3 or 4 highlights). What do you consider to be the most important techniques used or insights from the analysis?
+### Highlights of analysis
 
-### Dataset descriptions:
-Describe the datasets you used and provide proper citations or references.
+This analysis transforms geospatial data to create a clean and comprehensible visualization that could be used to inform environmental decision-making processes. Some of the key skills to achieve this outcome include: 
+
+- Data exploration
+- Data wrangling
+- Data visualization
+
+With these three tools it is possible to use geospatial data to create informative graphics, like the ones in this blog. 
 
 # Data exploration and preparation
 
 This first part of this analysis uses two datasets. The first is a simplified collection of bands (red, green, blue, near-infrared and shortwave infrared) from the Landsat Collection 2 Level-2 corrected surface reflectance data, collected by the Landsat 8 satellite.
+**include details on what each of the bands is that are used in this blog**
+
 
 The data was retrieved from Microsoft Planetary Computer data and clipped to an area surrounding the Eaton and Palisades fire perimeters. 
 
-The second dataset will be fire perimeters for the Eaton and Palisades fires. They came from LA County's [geohub website](https://geohub.lacity.org/maps/ad51845ea5fb4eb483bc2a7c38b2370c/about).
+The fire boundaries for the Eaton and Palisades fires come from LA County's [geohub website](https://geohub.lacity.org/maps/ad51845ea5fb4eb483bc2a7c38b2370c/about). Both boundaries are shapefiles from CAL FIRE's Historical Fire Perimeter dataset. 
 
 
 ##  Import packages and data
@@ -62,7 +68,7 @@ fp = os.path.join('/Users/michaela/github/eds220/eds220-hwk4/data/landsat8-2025-
 landsat = xr.open_dataset(fp)
 ```
 
-## Investigate fire perimeter data 
+## Explore fire perimeter data 
 
 With the three datasets, we first need to make sure they are compatible. Compatible in this context means making sure that the CRS's match and they contain everything that we are looking for.
 
@@ -102,15 +108,19 @@ From this output, we can tell something is incorrect. Landsat should have a CRS,
 print(landsat.info)
 ```
 
+The `spatial_ref` variable may be where the CRS is. Zoom in further:
+
 ```{python}
 print(landsat['spatial_ref'])
 ```
+
+Now we see an attribute with "crs" in it, so we should examine it:
 
 ```{python}
 print(landsat['spatial_ref'].crs_wkt)
 ```
 
-The attributes of `spatial_ref` seem to include a CRS in `crs_wkt`. We can use this and `write_crs()` to put CRS back in the Landsat data.
+The attributes of `spatial_ref` include a CRS in `crs_wkt`. We can use this and `write_crs()` to put the CRS back in the Landsat data.
 
 ```{python}
 # Update CRS from the hidden geospatial info
@@ -123,7 +133,7 @@ print('Updated landsat CRS: ', landsat.rio.crs)
 
 Now that we have reinstated the CRS we can move on to creating an image.
 
-## True color image
+# True color image
 
 To plot an image we will need the true color bands of Landsat: Red, Green, and Blue (RGB), in that order. We can use the `.to_dataarray()` and `.plot.imshow()` commands to stack the bands into a single data array and plot a preliminary image to see what we are working with. It is important here that we include the `robust=True`, as it prevents any unusually large values, or bright pixels (like clouds) do not wash out the image,
 
@@ -132,7 +142,7 @@ To plot an image we will need the true color bands of Landsat: Red, Green, and B
 landsat[['red', 'green', 'blue']].to_dataarray().plot.imshow()
 ```
 
-Here we get a warning, so we must next identify which bands have nan values. We can do this by using 'numpy.isnan'.
+Here we get a blank map. One (or some) of the bands may have NAs present, so we must next identify which bands have nan values. We can do this by using `numpy.isnan`.
 
 ```{python}
 np.isnan(landsat).sum()
@@ -141,6 +151,8 @@ np.isnan(landsat).sum()
 Now we see that some of the color bands have NA values. We can fix this by filling the NA values with 0s using `.fillna`.
 
 ```{python}
+# | warning: false
+# | message: false
 # Fill the NA values with 0s so we can properly plot with no warnings
 landsat[['red', 'green', 'blue']].to_dataarray().fillna(0)
 ```
@@ -152,19 +164,19 @@ Now we try to plot again:
 landsat[['red', 'green', 'blue']].to_dataarray().fillna(0).plot.imshow(robust=True)
 ```
 
-Before correcting for NAs we get the warning `invalid value encountered in cast
+Before correcting for NAs we recieved the warning `invalid value encountered in cast
   xx = (xx * 255).astype(np.uint8)`. As we plot, each of the cell values is taken as a number and plotted as an RGB value. When we have NAs in our dataset the code is not able to properly plot in the way we want it to. The second output has no warning and prints a clean image because all of the missing values have been converted to 0s, which will alow them to go through the necessary operations to be plotted.
 
-## False color image
+# False color image
 
-To plot the false color image we can use a similar process to the true color image, except this time we select the infrared and red bands: shortwave infrared (swir22), near-infrared, and red (in that order).
+To plot the false color image we can use a similar process to the true color image, except this time we select the infrared and red bands: shortwave infrared (swir22), near-infrared (nir08), and red, in that order.
 
 ```{python}
-# index the shortwave infrared (swir22), near-infrared, and red variables (in that order) for a false color image
+# index the shortwave infrared (swir22), near-infrared (nir08), and red variables (in that order) for a false color image
 landsat[['swir22', 'nir08', 'red']].to_dataarray().plot.imshow(robust=True)
 ```
 
-Now that we have the basis for a false color image, we can begin to put the pieces together to create a false color image of the Eaton and Palisades Fires highlighting the fire scar.
+Now that we have the basis for a false color image, we can begin to put the pieces together to create a false color image of the Eaton and Palisades Fires highlighting the fire scars.
 
 # Map
 
@@ -205,6 +217,8 @@ ax.set_title("Eaton and Palisades Fires", fontsize=14, fontweight='bold')
 
 plt.show()
 ```
+
+Our final map presents what we set out for: a false color image of the two fires highlighting their scars. Using false color imagery we can clearly see the gaps in vegetation within the two perimeters. In this analysis we visualize short-wave infrared as red, near-infrared as green, and red as blue. The areas surrounding both boundaries show vibrant green, representing high surface reflectance values associated with vegetation (near-infrared). The false color allows us to see the extent of damage dealt from the wildfires.
 
 
 ### Link to GitHub repository:
