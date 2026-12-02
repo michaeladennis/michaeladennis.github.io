@@ -264,7 +264,7 @@ This analysis creates a false color image of the fires using remotely sensed dat
 <p>The second dataset will be fire perimeters for the Eaton and Palisades fires. They came from LA County’s <a href="https://geohub.lacity.org/maps/ad51845ea5fb4eb483bc2a7c38b2370c/about">geohub website</a>.</p>
 <section id="import-packages-and-data" class="level2">
 <h2 class="anchored" data-anchor-id="import-packages-and-data">Import packages and data</h2>
-<div id="6cf5a8dc" class="cell" data-message="false" data-execution_count="1">
+<div id="b19696be" class="cell" data-message="false" data-execution_count="1">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os </span>
@@ -289,7 +289,7 @@ This analysis creates a false color image of the fires using remotely sensed dat
 <section id="investigate-fire-perimeter-data" class="level2">
 <h2 class="anchored" data-anchor-id="investigate-fire-perimeter-data">Investigate fire perimeter data</h2>
 <p>With the three datasets, we first need to make sure they are compatible. Compatible in this context means making sure that the CRS’s match and they contain everything that we are looking for.</p>
-<div id="2beb652f" class="cell" data-execution_count="2">
+<div id="6f5b920a" class="cell" data-execution_count="2">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Check out the CRS</span></span>
@@ -326,7 +326,7 @@ Name: geometry, dtype: geometry
 <section id="landsat-data-exploration" class="level2">
 <h2 class="anchored" data-anchor-id="landsat-data-exploration">Landsat data exploration</h2>
 <p>Next, it is important that we perform the same checks on the Landsat data’s attributes.</p>
-<div id="fd5da725" class="cell" data-execution_count="3">
+<div id="87cafa2b" class="cell" data-execution_count="3">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Check to see if landsat has a CRS</span></span>
@@ -337,12 +337,12 @@ Name: geometry, dtype: geometry
 </div>
 </div>
 <p>From this output, we can tell something is incorrect. Landsat should have a CRS, but it likely just got lost in the data. To fix this we can investigate the data and see where the CRS might be. Once we find it we can restore it using the command <code>.rio.write_crs()</code>.</p>
-<div id="c96139e8" class="cell" data-execution_count="4">
+<div id="10dfd0a9" class="cell" data-execution_count="4">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Check where the geospatial data is hidden in the landsat data</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>landsat.head()</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>landsat[<span class="st">'spatial_ref'</span>].crs_wkt</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(landsat.info)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(landsat[<span class="st">'spatial_ref'</span>].crs_wkt)</span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Update CRS from the hidden geospatial info</span></span>
 <span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>crs <span class="op">=</span> landsat.spatial_ref.crs_wkt</span>
@@ -352,7 +352,21 @@ Name: geometry, dtype: geometry
 <span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Updated landsat CRS: '</span>, landsat.rio.crs)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
-<pre><code>Updated landsat CRS:  EPSG:32611</code></pre>
+<pre><code>&lt;bound method Dataset.info of &lt;xarray.Dataset&gt; Size: 78MB
+Dimensions:      (y: 1418, x: 2742)
+Coordinates:
+  * y            (y) float64 11kB 3.799e+06 3.799e+06 ... 3.757e+06 3.757e+06
+  * x            (x) float64 22kB 3.344e+05 3.344e+05 ... 4.166e+05 4.166e+05
+    time         datetime64[ns] 8B ...
+Data variables:
+    red          (y, x) float32 16MB ...
+    green        (y, x) float32 16MB ...
+    blue         (y, x) float32 16MB ...
+    nir08        (y, x) float32 16MB ...
+    swir22       (y, x) float32 16MB ...
+    spatial_ref  int64 8B ...&gt;
+PROJCS["WGS 84 / UTM zone 11N",GEOGCS["WGS 84",DATUM["WGS_1984",SPHEROID["WGS 84",6378137,298.257223563,AUTHORITY["EPSG","7030"]],AUTHORITY["EPSG","6326"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]],AUTHORITY["EPSG","4326"]],PROJECTION["Transverse_Mercator"],PARAMETER["latitude_of_origin",0],PARAMETER["central_meridian",-117],PARAMETER["scale_factor",0.9996],PARAMETER["false_easting",500000],PARAMETER["false_northing",0],UNIT["metre",1,AUTHORITY["EPSG","9001"]],AXIS["Easting",EAST],AXIS["Northing",NORTH],AUTHORITY["EPSG","32611"]]
+Updated landsat CRS:  EPSG:32611</code></pre>
 </div>
 </div>
 <p>Now that we have reinstated the CRS we can move on to creating an image.</p>

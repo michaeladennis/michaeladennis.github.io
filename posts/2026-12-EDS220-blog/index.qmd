@@ -99,8 +99,8 @@ From this output, we can tell something is incorrect. Landsat should have a CRS,
 
 ```{python}
 # Check where the geospatial data is hidden in the landsat data
-landsat.head()
-landsat['spatial_ref'].crs_wkt
+print(landsat.info)
+print(landsat['spatial_ref'].crs_wkt)
 
 # Update CRS from the hidden geospatial info
 crs = landsat.spatial_ref.crs_wkt
