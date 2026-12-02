@@ -248,7 +248,7 @@ The fire boundaries for the Eaton and Palisades fires come from LA County's [geo
 ###  Import packages and data
 
 ```{python}
-
+import pandas as pd
 import geopandas as gpd
 import rioxarray as rioxr
 from shapely import box # for polygons
@@ -258,7 +258,112 @@ import planetary_computer # this one too
 
 from IPython.display import Image # importing a single function to display an image
 import matplotlib.patches as mpatches
+
+# UPDATE THIS AS NEEDED SO YOU CAN IMPORT THE DATA
+
+# Fire perimeters
+eaton = gpd.read_file(os.path.join('/Users/michaela/github/michaeladennis.github.io/posts/2026-12-EDS220-blog/data/Eaton_Perimeter_20250121/Eaton_Perimeter_20250121.shp')
+                                   )
+palisades = gpd.read_file(os.path.join('/Users/michaela/github/michaeladennis.github.io/posts/2026-12-EDS220-blog/data/Palisades_Perimeter_20250121/Palisades_Perimeter_20250121.shp')
+                                       )
+
+# California state boundary
+ca = gpd.read_file(os.path.join('/Users/michaela/github/michaeladennis.github.io/posts/2026-12-EDS220-blog/data/ca_state_boundary/ca_state_boundary.shp'))
+
+# Land cover class codes, names and colors
+labels = pd.read_csv(os.path.join('/Users/michaela/github/michaeladennis.github.io/posts/2026-12-EDS220-blog/data/io-lulc-9-class-labels.csv'))
 ```
+
+Explore
+
+```{python}
+print(eaton.crs)
+print(eaton.shape)
+eaton.plot()
+```
+
+Create a bounding box
+
+```{python}
+# Create list of bounding box coords for search in 4326 CRS
+eaton_bbox= list(eaton.to_crs('epsg:4326').total_bounds)
+```
+
+Connect to the MPC catalog. The collection ID for the land cover data is `io-lulc-annual-v02`:
+
+```{python}
+# Open MPC data catalog
+catalog = pystac_client.Client.open(
+    "https://planetarycomputer.microsoft.com/api/stac/v1",
+    modifier=planetary_computer.sign_inplace,
+)
+
+# Search MPC catalog
+search = catalog.search(collections=['io-lulc-annual-v02'],
+                        bbox = eaton_bbox,
+                        datetime='2023')
+
+#retrieve seatch items
+items = search.item_collection()
+print(f"Returned {len(items)} items")
+
+# see what the items are 
+for item in items:
+    print(item.id, item.properties['start_datetime'], item.properties['end_datetime'])
+```
+
+
+
+```{python}
+# Select the 2023 map (first item)
+item = items[0]
+assert item.properties['start_datetime'].startswith('2023')
+
+# display pre-rendered image
+Image(url=item.assets['rendered_preview'].href, width=600)
+```
+
+This image is a little too big for the eaton and palisades fire, we should zoom in
+
+```{python}
+# Access the raster data from item
+lulc = rioxr.open_rasterio(item.assets['data'].href)
+lulc
+# 3 dims -> band, x, y
+```
+
+```{python}
+# Remove length 1 dimension (band) and its coordinate using squeeze
+lulc = lulc.squeeze('band', drop=True)
+print(lulc.dims)
+print("Sizes of dimensions:", dict(lulc.sizes))
+print("Data type:", lulc.dtype)
+print("CRS:", lulc.rio.crs)
+```
+
+```{python}
+# Create GeoDataFrame from raster bounding box
+lulc_bbox = gpd.GeoDataFrame(geometry = [box(*lulc.rio.bounds())], # asterisk allows the list to be "unpacked" so that each of the components can be entered into the function
+                             crs = lulc.rio.crs)
+
+ca = gpd.read_file(os.path.join('data',
+                                'ca_state_boundary',
+                                'ca_state_boundary.shp'))
+
+# ------------------------------------------------------------------
+# Plot raster boundary, fire perimeter, and CA boundary
+fig, ax = plt.subplots()
+ca.plot(ax=ax, color='white', edgecolor ='black')
+
+# Reproject lulc_bbox and fire perimeter to match CA crs
+lulc_bbox.to_crs(ca.crs).plot(ax=ax, alpha=0.3)
+eaton.to_crs(ca.crs).plot(ax=ax, color='red')
+
+plt.show()
+```
+
+
+
 
 
 # References
