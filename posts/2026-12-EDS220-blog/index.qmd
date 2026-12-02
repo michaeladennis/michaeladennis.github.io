@@ -164,6 +164,47 @@ To plot the false color image we can use a similar process to the true color ima
 landsat[['swir22', 'nir08', 'red']].to_dataarray().plot.imshow(robust=True)
 ```
 
+Now that we have the basis for a false color image, we can begin to put the pieces together to create a false color image of the Eaton and Palisades Fires highlighting the fire scar.
+
+# Map
+
+We must make sure all three of the data have the same CRS.
+
+```{python}
+# Match the crs and make sure it matches using assert
+eaton = eaton.to_crs(landsat.rio.crs)
+palisades = palisades.to_crs(landsat.rio.crs)
+assert eaton.crs == palisades.crs == landsat.rio.crs
+```
+
+No output means our assertion passed, and we may begin mapping.
+
+In order to achieve a clean final visualization of the fires and their scars we combine our false color imagery code with out Eaton and Palisades boundaries in a plot with the proper labeling metrics. 
+
+```{python}
+# Plot all of the objects together with proper labeling. 
+fig, ax = plt.subplots(figsize=(10, 6))
+ax.axis('off')
+
+# Landsat false image
+landsat[['swir22', 'nir08', 'red']].to_dataarray().plot.imshow(robust=True, ax=ax)
+
+# Eaton boundary -- make sure the color is set to something different than the palisades bondary.
+eaton.boundary.plot(ax=ax, edgecolor= "blue", label="Eaton"
+                                    )
+
+palisades.boundary.plot(ax=ax, edgecolor= "red", label="Palisades"
+                                    )
+
+plt.legend()
+
+# Title
+ax.set_title("Eaton and Palisades Fires", fontsize=14, fontweight='bold')
+
+
+
+plt.show()
+```
 
 
 ### Link to GitHub repository:

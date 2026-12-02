@@ -88,7 +88,7 @@
     "href": "posts/2026-12-EDS220-blog/index.html#false-color-image",
     "title": "False colors - Eaton and Palisades Fires",
     "section": "False color image",
-    "text": "False color image\nTo plot the false color image we can use a similar process to the true color image, except this time we select the infrared and red bands: shortwave infrared (swir22), near-infrared, and red (in that order).\n\n\nCode\n# index the shortwave infrared (swir22), near-infrared, and red variables (in that order) for a false color image\nlandsat[['swir22', 'nir08', 'red']].to_dataarray().plot.imshow(robust=True)\n\n\n\n\n\n\n\n\n\n\nLink to GitHub repository:\nInclude a link to your GitHub repository at the top of the post. The repository should be presentation-ready and contain the full, detailed analysis.\n\n\nFinal visualizations:\nShowcase your main visualizations with clear captions. Follow each visualization with a description explaining takeaways and relevance."
+    "text": "False color image\nTo plot the false color image we can use a similar process to the true color image, except this time we select the infrared and red bands: shortwave infrared (swir22), near-infrared, and red (in that order).\n\n\nCode\n# index the shortwave infrared (swir22), near-infrared, and red variables (in that order) for a false color image\nlandsat[['swir22', 'nir08', 'red']].to_dataarray().plot.imshow(robust=True)\n\n\n\n\n\n\n\n\n\nNow that we have the basis for a false color image, we can begin to put the pieces together to create a false color image of the Eaton and Palisades Fires highlighting the fire scar."
   },
   {
     "objectID": "posts/2026-12-EDS220-blog/index.html#data",
