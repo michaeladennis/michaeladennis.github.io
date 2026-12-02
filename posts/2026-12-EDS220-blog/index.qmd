@@ -26,14 +26,16 @@ This analysis creates a false color image of the fires using remotely sensed dat
 List of highlights of analysis (3 or 4 highlights). What do you consider to be the most important techniques used or insights from the analysis?
 ### Dataset descriptions:
 Describe the datasets you used and provide proper citations or references.
+
+### Data exploration and preparation
+
+
 ### Link to GitHub repository:
 Include a link to your GitHub repository at the top of the post. The repository should be presentation-ready and contain the full, detailed analysis.
-### Organized data analysis sections:
-Break the analysis into logical sections.
-Include only the most relevant code.
-Aim for a clean, professional layout with properly formatted code snippets and images.
+
 ### Final visualizations:
 Showcase your main visualizations with clear captions. Follow each visualization with a description explaining takeaways and relevance.
 
 ## References
-1. superadmin. (2026, April 3). The Palisades and Eaton fires: Neighborhood data and potential housing market effects. UCLA Lewis Center for Regional Policy Studies. https://lewis.ucla.edu/research/the-palisades-and-eaton-fires-neighborhood-data-and-potential-housing-market-effects/
+1. By the numbers: A year since the Los Angeles wildfires. (2026, January 6). AP News. https://apnews.com/article/los-angeles-wildfires-by-numbers-palisades-altadena-9c077a61ab1482638d12885db76dce49
+2. The Palisades and Eaton fires: Neighborhood data and potential housing market effects. (2026, April 3).  UCLA Lewis Center for Regional Policy Studies. https://lewis.ucla.edu/research/the-palisades-and-eaton-fires-neighborhood-data-and-potential-housing-market-effects/
