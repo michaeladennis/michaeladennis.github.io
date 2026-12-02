@@ -100,8 +100,13 @@ From this output, we can tell something is incorrect. Landsat should have a CRS,
 ```{python}
 # Check where the geospatial data is hidden in the landsat data
 print(landsat.info)
+print(landsat['spatial_ref'])
 print(landsat['spatial_ref'].crs_wkt)
+```
 
+The attributes of `spatial_ref` seem to include a CRS in `crs_wkt`. We can use this and `write_crs()` to put CRS back in the Landsat data.
+
+```{python}
 # Update CRS from the hidden geospatial info
 crs = landsat.spatial_ref.crs_wkt
 landsat = landsat.rio.write_crs(crs)
@@ -113,6 +118,13 @@ print('Updated landsat CRS: ', landsat.rio.crs)
 Now that we have reinstated the CRS we can move on to creating an image.
 
 ## True color image
+
+To plot an image we will need the true color bands of Landsat: Red, Green, and Blue (RGB), in that order. We can use the `.to_dataarray()` and `.plot.imshow()` commands to plot a preliminary image to see what we are working with.
+
+```{python}
+# Index the RGB bands to plot the image
+landsat[['red', 'green', 'blue']].to_dataarray().plot.imshow()
+```
 
 
 ### Link to GitHub repository:

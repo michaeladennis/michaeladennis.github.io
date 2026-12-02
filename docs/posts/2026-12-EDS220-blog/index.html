@@ -264,7 +264,7 @@ This analysis creates a false color image of the fires using remotely sensed dat
 <p>The second dataset will be fire perimeters for the Eaton and Palisades fires. They came from LA County’s <a href="https://geohub.lacity.org/maps/ad51845ea5fb4eb483bc2a7c38b2370c/about">geohub website</a>.</p>
 <section id="import-packages-and-data" class="level2">
 <h2 class="anchored" data-anchor-id="import-packages-and-data">Import packages and data</h2>
-<div id="b19696be" class="cell" data-message="false" data-execution_count="1">
+<div id="82e7c32d" class="cell" data-message="false" data-execution_count="1">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os </span>
@@ -289,7 +289,7 @@ This analysis creates a false color image of the fires using remotely sensed dat
 <section id="investigate-fire-perimeter-data" class="level2">
 <h2 class="anchored" data-anchor-id="investigate-fire-perimeter-data">Investigate fire perimeter data</h2>
 <p>With the three datasets, we first need to make sure they are compatible. Compatible in this context means making sure that the CRS’s match and they contain everything that we are looking for.</p>
-<div id="6f5b920a" class="cell" data-execution_count="2">
+<div id="00271a19" class="cell" data-execution_count="2">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Check out the CRS</span></span>
@@ -326,7 +326,7 @@ Name: geometry, dtype: geometry
 <section id="landsat-data-exploration" class="level2">
 <h2 class="anchored" data-anchor-id="landsat-data-exploration">Landsat data exploration</h2>
 <p>Next, it is important that we perform the same checks on the Landsat data’s attributes.</p>
-<div id="87cafa2b" class="cell" data-execution_count="3">
+<div id="f3be2ffb" class="cell" data-execution_count="3">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Check to see if landsat has a CRS</span></span>
@@ -337,19 +337,13 @@ Name: geometry, dtype: geometry
 </div>
 </div>
 <p>From this output, we can tell something is incorrect. Landsat should have a CRS, but it likely just got lost in the data. To fix this we can investigate the data and see where the CRS might be. Once we find it we can restore it using the command <code>.rio.write_crs()</code>.</p>
-<div id="10dfd0a9" class="cell" data-execution_count="4">
+<div id="9c2d592b" class="cell" data-execution_count="4">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Check where the geospatial data is hidden in the landsat data</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(landsat.info)</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(landsat[<span class="st">'spatial_ref'</span>].crs_wkt)</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Update CRS from the hidden geospatial info</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>crs <span class="op">=</span> landsat.spatial_ref.crs_wkt</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>landsat <span class="op">=</span> landsat.rio.write_crs(crs)</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Check the updated CRS</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Updated landsat CRS: '</span>, landsat.rio.crs)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(landsat[<span class="st">'spatial_ref'</span>])</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(landsat[<span class="st">'spatial_ref'</span>].crs_wkt)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>&lt;bound method Dataset.info of &lt;xarray.Dataset&gt; Size: 78MB
@@ -365,14 +359,61 @@ Data variables:
     nir08        (y, x) float32 16MB ...
     swir22       (y, x) float32 16MB ...
     spatial_ref  int64 8B ...&gt;
-PROJCS["WGS 84 / UTM zone 11N",GEOGCS["WGS 84",DATUM["WGS_1984",SPHEROID["WGS 84",6378137,298.257223563,AUTHORITY["EPSG","7030"]],AUTHORITY["EPSG","6326"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]],AUTHORITY["EPSG","4326"]],PROJECTION["Transverse_Mercator"],PARAMETER["latitude_of_origin",0],PARAMETER["central_meridian",-117],PARAMETER["scale_factor",0.9996],PARAMETER["false_easting",500000],PARAMETER["false_northing",0],UNIT["metre",1,AUTHORITY["EPSG","9001"]],AXIS["Easting",EAST],AXIS["Northing",NORTH],AUTHORITY["EPSG","32611"]]
-Updated landsat CRS:  EPSG:32611</code></pre>
+&lt;xarray.DataArray 'spatial_ref' ()&gt; Size: 8B
+[1 values with dtype=int64]
+Coordinates:
+    time     datetime64[ns] 8B ...
+Attributes: (12/18)
+    crs_wkt:                           PROJCS["WGS 84 / UTM zone 11N",GEOGCS[...
+    semi_major_axis:                   6378137.0
+    semi_minor_axis:                   6356752.314245179
+    inverse_flattening:                298.257223563
+    reference_ellipsoid_name:          WGS 84
+    longitude_of_prime_meridian:       0.0
+    ...                                ...
+    longitude_of_central_meridian:     -117.0
+    false_easting:                     500000.0
+    false_northing:                    0.0
+    scale_factor_at_central_meridian:  0.9996
+    spatial_ref:                       PROJCS["WGS 84 / UTM zone 11N",GEOGCS[...
+    GeoTransform:                      334395.0 30.0 0.0 3799065.0 0.0 -30.0
+PROJCS["WGS 84 / UTM zone 11N",GEOGCS["WGS 84",DATUM["WGS_1984",SPHEROID["WGS 84",6378137,298.257223563,AUTHORITY["EPSG","7030"]],AUTHORITY["EPSG","6326"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]],AUTHORITY["EPSG","4326"]],PROJECTION["Transverse_Mercator"],PARAMETER["latitude_of_origin",0],PARAMETER["central_meridian",-117],PARAMETER["scale_factor",0.9996],PARAMETER["false_easting",500000],PARAMETER["false_northing",0],UNIT["metre",1,AUTHORITY["EPSG","9001"]],AXIS["Easting",EAST],AXIS["Northing",NORTH],AUTHORITY["EPSG","32611"]]</code></pre>
+</div>
+</div>
+<p>The attributes of <code>spatial_ref</code> seem to include a CRS in <code>crs_wkt</code>. We can use this and <code>write_crs()</code> to put CRS back in the Landsat data.</p>
+<div id="e210dac8" class="cell" data-execution_count="5">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Update CRS from the hidden geospatial info</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>crs <span class="op">=</span> landsat.spatial_ref.crs_wkt</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>landsat <span class="op">=</span> landsat.rio.write_crs(crs)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Check the updated CRS</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Updated landsat CRS: '</span>, landsat.rio.crs)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Updated landsat CRS:  EPSG:32611</code></pre>
 </div>
 </div>
 <p>Now that we have reinstated the CRS we can move on to creating an image.</p>
 </section>
 <section id="true-color-image" class="level2">
 <h2 class="anchored" data-anchor-id="true-color-image">True color image</h2>
+<p>To plot an image we will need the true color bands of Landsat: Red, Green, and Blue (RGB), in that order. We can use the <code>.to_dataarray()</code> and <code>.plot.imshow()</code> commands to plot a preliminary image to see what we are working with.</p>
+<div id="e8dac18a" class="cell" data-execution_count="6">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Index the RGB bands to plot the image</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>landsat[[<span class="st">'red'</span>, <span class="st">'green'</span>, <span class="st">'blue'</span>]].to_dataarray().plot.imshow()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/cell-7-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
 <section id="link-to-github-repository" class="level3">
 <h3 class="anchored" data-anchor-id="link-to-github-repository">Link to GitHub repository:</h3>
 <p>Include a link to your GitHub repository at the top of the post. The repository should be presentation-ready and contain the full, detailed analysis.</p>
