@@ -100,7 +100,13 @@ From this output, we can tell something is incorrect. Landsat should have a CRS,
 ```{python}
 # Check where the geospatial data is hidden in the landsat data
 print(landsat.info)
+```
+
+```{python}
 print(landsat['spatial_ref'])
+```
+
+```{python}
 print(landsat['spatial_ref'].crs_wkt)
 ```
 
@@ -119,12 +125,45 @@ Now that we have reinstated the CRS we can move on to creating an image.
 
 ## True color image
 
-To plot an image we will need the true color bands of Landsat: Red, Green, and Blue (RGB), in that order. We can use the `.to_dataarray()` and `.plot.imshow()` commands to plot a preliminary image to see what we are working with.
+To plot an image we will need the true color bands of Landsat: Red, Green, and Blue (RGB), in that order. We can use the `.to_dataarray()` and `.plot.imshow()` commands to stack the bands into a single data array and plot a preliminary image to see what we are working with. It is important here that we include the `robust=True`, as it prevents any unusually large values, or bright pixels (like clouds) do not wash out the image,
 
 ```{python}
 # Index the RGB bands to plot the image
 landsat[['red', 'green', 'blue']].to_dataarray().plot.imshow()
 ```
+
+Here we get a warning, so we must next identify which bands have nan values. We can do this by using 'numpy.isnan'.
+
+```{python}
+np.isnan(landsat).sum()
+```
+
+Now we see that some of the color bands have NA values. We can fix this by filling the NA values with 0s using `.fillna`.
+
+```{python}
+# Fill the NA values with 0s so we can properly plot with no warnings
+landsat[['red', 'green', 'blue']].to_dataarray().fillna(0)
+```
+
+Now we try to plot again: 
+
+```{python}
+# Final plot for RGB with NAs converted to 0s
+landsat[['red', 'green', 'blue']].to_dataarray().fillna(0).plot.imshow(robust=True)
+```
+
+Before correcting for NAs we get the warning `invalid value encountered in cast
+  xx = (xx * 255).astype(np.uint8)`. As we plot, each of the cell values is taken as a number and plotted as an RGB value. When we have NAs in our dataset the code is not able to properly plot in the way we want it to. The second output has no warning and prints a clean image because all of the missing values have been converted to 0s, which will alow them to go through the necessary operations to be plotted.
+
+## False color image
+
+To plot the false color image we can use a similar process to the true color image, except this time we select the infrared and red bands: shortwave infrared (swir22), near-infrared, and red (in that order).
+
+```{python}
+# index the shortwave infrared (swir22), near-infrared, and red variables (in that order) for a false color image
+landsat[['swir22', 'nir08', 'red']].to_dataarray().plot.imshow(robust=True)
+```
+
 
 
 ### Link to GitHub repository:
@@ -133,11 +172,11 @@ Include a link to your GitHub repository at the top of the post. The repository 
 ### Final visualizations:
 Showcase your main visualizations with clear captions. Follow each visualization with a description explaining takeaways and relevance.
 
-## References
+# References
 
 1. By the numbers: A year since the Los Angeles wildfires. (2026, January 6). AP News. https://apnews.com/article/los-angeles-wildfires-by-numbers-palisades-altadena-9c077a61ab1482638d12885db76dce49
 2. The Palisades and Eaton fires: Neighborhood data and potential housing market effects. (2026, April 3).  UCLA Lewis Center for Regional Policy Studies. https://lewis.ucla.edu/research/the-palisades-and-eaton-fires-neighborhood-data-and-potential-housing-market-effects/
 
-### Data
+## Data
 Palisades and Eaton dissolved fire perimeters (2025). Lacity.Org. https://geohub.lacity.org/maps/ad51845ea5fb4eb483bc2a7c38b2370c/about
 Microsoft planetary computer. (2024). Microsoft.Com. https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2. 
