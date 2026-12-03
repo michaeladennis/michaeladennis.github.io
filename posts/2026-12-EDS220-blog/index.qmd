@@ -627,6 +627,7 @@ print(f"Perimeter area (UTM):  {palisades_match.area.sum() / 1000**2:.1f} km²")
 
 ## Discussion
 
+Land cover differed noticeably between the two fires. Built area made up nearly a quarter of the Eaton Fire perimeter, compared with 21% of the Palisades perimeter, which shows how far the Eaton Fire reached into neighborhoods at the interface between wilderness and urban areas. Rangeland covered about half of both perimeters. This analysis has limits, which are important to note. The land cover map is from 2023, so it misses any changes before January 2025, and it shows what was on the ground, not what burned or how severely. Burn severity indices like dNBR, which build on the same Landsat spectral bands used in the false color image, or damage data could be the next steps to measure actual impact.
 
 
 
@@ -634,6 +635,7 @@ print(f"Perimeter area (UTM):  {palisades_match.area.sum() / 1000**2:.1f} km²")
 
 1. By the numbers: A year since the Los Angeles wildfires. (2026, January 6). AP News. https://apnews.com/article/los-angeles-wildfires-by-numbers-palisades-altadena-9c077a61ab1482638d12885db76dce49
 2. The Palisades and Eaton fires: Neighborhood data and potential housing market effects. (2026, April 3).  UCLA Lewis Center for Regional Policy Studies. https://lewis.ucla.edu/research/the-palisades-and-eaton-fires-neighborhood-data-and-potential-housing-market-effects/
+3. C. Galaz-Garcia and F. Nadeem. EDS 220: Working with Environmental Datasets. (Fall 2026). UCSB Master of Environmental Data Science.
 
 ## Data
 Palisades and Eaton dissolved fire perimeters (2025). Lacity.Org. https://geohub.lacity.org/maps/ad51845ea5fb4eb483bc2a7c38b2370c/about
