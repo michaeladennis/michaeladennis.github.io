@@ -428,7 +428,7 @@ lulc_clip.plot()
 Before calculating any areas, check the CRS: it should be **projeced** units of length (meters/linear), not in degrees.
 Even if the CRS is projected, it should not distort areas in the region. 
 
-In our case, UTM distorts area very little within its zone.
+In this case, UTM distorts area very little within its zone.
 
 ```{python}
 print('CRS:', lulc.rio.crs)
@@ -437,15 +437,16 @@ print('Units:', lulc.rio.crs.linear_units)
 print('Resolution:', lulc.rio.resolution())
 ```
 
-EPSG:32611 = UTEM Zone 11, meters are the units, 10m x 10m pixels. We can get areas by counting pixels.
+EPSG:32611 = UTEM Zone 11, meters are the units, 10m x 10m pixels. We can get areas by counting pixels, 10m x 10m = 100m² per pixel.
 
 UTM is not equal area, but within its zone, the areas are off by ~0.2%.
 
+Now check the fire perimeter CRS;
 ```{python}
 eaton.crs
 ```
 
-The Eaton perimeter is in EPSG:3857, WGS 84 / Pseudo-Mercator, also called Web Mercator. It is projected and its units are meters, so .area will happily return an answer in m². But Web Mercator, the projection used by web maps, preserves shapes and stretches areas more and more the farther we are from the equator. Let’s compare the area of the perimeter in its original CRS and in the raster’s CRS:
+The Eaton perimeter is in EPSG:3857, WGS 84 / Pseudo-Mercator, also called Web Mercator. It is projected and its units are meters, so `.area` will  return an answer in m². But Web Mercator, the projection used by web maps, preserves shapes and stretches areas more and more the farther we are from the equator. Let’s compare the area of the perimeter in its original CRS and in the raster’s CRS:
 
 
 ```{python}
@@ -454,13 +455,16 @@ print(f"Area in {eaton_match.crs.name}: {eaton_match.area.sum() / 1000**2:.1f} k
 # both crs's are projected and in linear units but still very different
 ```
 
-Land cover stats
+At the latitude of LA, Web Mercator makes areas much larger.
 
+### Land cover stats
+
+Now we can investigate the land cover statistics.
 ```{python}
 labels
-# check exercises near this section to possibly include in final blog post
 ```
 
+This table shows us all of the different land cover classes and their associated codes. This is data is categorical where in the raster the numbers are just codes: there is no order and nothing in between two classes. 
 
 
 
@@ -486,6 +490,9 @@ ax.set_title('Land cover within the Eaton Fire perimeter (2023)')
 ax.axis('off')
 plt.show()
 ```
+
+
+
 
 # References
 
