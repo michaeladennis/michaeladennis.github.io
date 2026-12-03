@@ -6,7 +6,7 @@ categories: [Quarto, Python, MEDS, Geospatial]
 citation:
   url: https://michaeladennis.github.io/posts/2026-11-EDS220-blog/
 image: palisadesfire.webp
-draft: true
+draft: false
 code-fold: true
 execute:
   warning: false
@@ -490,6 +490,142 @@ ax.set_title('Land cover within the Eaton Fire perimeter (2023)')
 ax.axis('off')
 plt.show()
 ```
+
+##### Figure description
+The final map shows us the six different land cover classes that were burned in the Eaton fire. The primary land classes that were impacted include built area, rangeland, and trees. 
+
+#### Calculating for Eaton fire
+Since land cover is categorical, each pixel value is a class code. To find out how much of each class lies within the perimeter, we can start by counting how many pixels have each code using `np.unique()` with `return_counts=True`.
+
+```{python}
+# Use np.unique to get each code and the corresponsing count of pixels to save in 2 arrays
+codes, counts = np.unique(lulc_clip, return_counts=True)
+# make a data frame of the codes and their counts so we can merge
+pix_counts = pd.DataFrame({'code': codes, 'count': counts})
+
+# Add class names by joining on the shared 'code' column (step 3)
+classes = pd.merge(pix_counts, labels, on='code')
+classes
+```
+
+Now, we can find the area within the fire perimeter in square kilometers. Let's check for built area:
+
+```{python}
+print(classes[classes['class_label']== "Built area"]['count'] * 100 / 1000**2)
+```
+
+1302.82  km² of built area burnt in the Eaton fire.
+
+We can also store the total number of pixels in the fire perimeter as a variable that we can work with:
+
+```{python}
+classes = classes[classes['code'] != 0]
+
+# Total number of pixels inside the perimeter 
+total_pixels = classes['count'].sum()
+
+```
+
+Next we can create a column telling us the percentages of each land class that was burned in the fire perimeter:
+```{python}
+# Percentage of the perimeter covered by each class, sorted largest first 
+classes['percentage'] = classes['count'] / total_pixels * 100
+classes = classes.sort_values('percentage', ascending=False)
+classes
+```
+
+Let's visualize it in a bar plot:
+
+```{python}
+plot_data = classes[classes['percentage'] > 1].sort_values('percentage')
+
+ax = plot_data.plot(kind='barh',
+                    x='class_label',
+                    y='percentage',
+                    color=plot_data['color'],
+                    legend=False)
+
+ax.set_xlabel('Percentage of fire perimeter (%)')
+ax.set_ylabel('')
+ax.set_title('Land cover within the Eaton Fire perimeter (2023)')
+plt.show()
+```
+
+Figure Description: Land cover classes covering more than 1% of the Eaton Fire perimeter (2023 land cover map).
+
+Sanity check: see if the total area of land cover pixels matches the area we calculated earlier.
+```{python}
+print((total_pixels*100)/(1000*1000))
+```
+
+The land cover pixels inside the perimeter add up to 56.8564 km², close to the perimeter's 56.9 km² area. The small difference comes from pixels along the edge, which are either fully in or fully out.
+
+
+#### Calculating for Palisades fire
+Now let's do the same for the Palisades fire
+
+```{python}
+# ---------------- Palisades Fire: land cover statistics ----------------
+
+# Match the Palisades perimeter to the raster CRS and verify
+palisades_match = palisades.to_crs(lulc.rio.crs)
+assert palisades_match.crs == lulc.rio.crs
+
+# Check that the Palisades perimeter falls inside the same 2023 raster
+assert box(*lulc.rio.bounds()).contains(box(*palisades_match.total_bounds))
+
+# Clip in two steps: bounding box first, then the exact perimeter
+pal_clip = (lulc.rio.clip_box(*palisades_match.total_bounds)
+                .rio.clip(palisades_match.geometry))
+
+# Map of land cover within the perimeter
+pal_present = labels[labels['code'].isin(np.unique(pal_clip)) & (labels['code'] != 0)]
+pal_legend = [mpatches.Patch(color=c, label=n)
+              for c, n in zip(pal_present['color'], pal_present['class_label'])]
+
+fig, ax = plt.subplots(figsize=(8, 5))
+pal_clip.plot(ax=ax,
+              levels=list(labels['code']) + [12],
+              colors=list(labels['color']),
+              add_colorbar=False)
+ax.legend(handles=pal_legend, loc='upper left', bbox_to_anchor=(1, 1))
+ax.set_title('Land cover within the Palisades Fire perimeter (2023)')
+ax.axis('off')
+plt.show()
+
+# Count pixels per class and add class names
+pal_codes, pal_counts = np.unique(pal_clip, return_counts=True)
+pal_pix_counts = pd.DataFrame({'code': pal_codes, 'count': pal_counts})
+pal_classes = pd.merge(pal_pix_counts, labels, on='code')
+
+# Drop 'No Data' col 
+pal_classes = pal_classes[pal_classes['code'] != 0].copy()
+
+# Area (km²) and percentage of each class; each pixel is 100 m²
+pal_total_pixels = pal_classes['count'].sum()
+pal_classes['area_km2'] = pal_classes['count'] * 100 / 1000**2
+pal_classes['percentage'] = pal_classes['count'] / pal_total_pixels * 100
+pal_classes = pal_classes.sort_values('percentage', ascending=False)
+
+# Bar plot of classes covering more than 1%, largest on top
+pal_plot_data = pal_classes[pal_classes['percentage'] > 1].sort_values('percentage')
+ax = pal_plot_data.plot(kind='barh',
+                        x='class_label',
+                        y='percentage',
+                        color=pal_plot_data['color'],
+                        legend=False)
+ax.set_xlabel('Percentage of fire perimeter (%)')
+ax.set_ylabel('')
+ax.set_title('Land cover within the Palisades Fire perimeter (2023)')
+plt.show()
+
+# Sanity check: land cover pixel area vs. perimeter area
+print(f"Built area: {pal_classes.loc[pal_classes['class_label'] == 'Built area', 'area_km2'].sum():.2f} km²")
+print(f"Land cover pixel area: {pal_total_pixels * 100 / 1000**2:.1f} km²")
+print(f"Perimeter area (UTM):  {palisades_match.area.sum() / 1000**2:.1f} km²")
+```
+
+## Discussion
 
 
 
