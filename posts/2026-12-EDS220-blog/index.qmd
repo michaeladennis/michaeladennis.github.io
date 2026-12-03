@@ -382,8 +382,9 @@ plt.show()
 
 The raster covers a large area, much larger than the fire perimeter. Since we are using the land cover statistics within the fire boundary, we clip it.
 
-#### Clip raster
+### Clip raster
 
+Ussing `rio.clip_box()` makes for a less time consuming process as it clips a raster to a bounding box rather than to each point in another boundary (fire boundary) which can be very complex and time consuming. We can follow this by using `rio.clip()` to clip the simplified raster to the perimeter so the masking is not such a large and slow process.
 ```{python}
 # Match CRSs and verify update
 eaton_match = eaton.to_crs(lulc.rio.crs)
@@ -391,6 +392,7 @@ assert eaton_match.crs == lulc.rio.crs
 
 # Clip large raster to detailed geometry in two steps
 lulc_step1 = lulc.rio.clip_box(*eaton_match.total_bounds)
+# * unpacks a sequence into separate arguments
 lulc_step2 = lulc_step1.rio.clip(eaton_match.geometry)
 
 # ------------------------------------------------------
@@ -409,8 +411,10 @@ ax[1].axis("off")
 plt.show()
 ```
 
-```{python}
 
+*Alternatively*, we can do both steps at once by chaining:
+
+```{python}
 lulc_clip = (lulc.rio.clip_box(*eaton_match.total_bounds)
                  .rio.clip(eaton_match.geometry)
                  )
@@ -419,8 +423,10 @@ lulc_clip = (lulc.rio.clip_box(*eaton_match.total_bounds)
 lulc_clip.plot()
 ```
 
-Before calculating areas, check the CRS: it should be **projeced** units of length (meters/linear), not degrees.
-Even if CRS is projected, it should not distort areas in the region. 
+### Areas and CRSs
+
+Before calculating any areas, check the CRS: it should be **projeced** units of length (meters/linear), not in degrees.
+Even if the CRS is projected, it should not distort areas in the region. 
 
 In our case, UTM distorts area very little within its zone.
 
