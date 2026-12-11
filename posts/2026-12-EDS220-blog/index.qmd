@@ -20,7 +20,7 @@ execute:
 # Part 1
 ## About
 
-The Eaton and Palisades fires were a pair of wildfires that occurred in January of 2025 in Los Angeles County. The fires displaced thousands of people and destroyed over 16,000 structures (UCLA Lewis Center). These two fires hold great significance as their combined impact devastated homes and habitats alike. In additional to anthropogenic effects, the fires had serious implications for the local wildlife in the Santa Monica Mountain Range.  
+The Eaton and Palisades fires were a pair of wildfires that occurred in January of 2025 in Los Angeles County. The fires displaced thousands of people and destroyed over 16,000 structures (UCLA Lewis Center). These two fires hold great significance as their combined impact devastated homes and habitats alike. In addition to anthropogenic effects, the fires had serious implications for the local wildlife in the Santa Monica Mountain Range.  
 This analysis creates a false color image of the fires using remotely sensed data to showcase the fire scar. This is crucial to environmental monitoring which has the power to inform policy and conservation efforts.
 
 
@@ -36,14 +36,17 @@ With these three tools it is possible to use geospatial data to create informati
 
 ## Data exploration and preparation
 
-This first part of this analysis uses two datasets. The first is a simplified collection of bands (red, green, blue, near-infrared and shortwave infrared) from the Landsat Collection 2 Level-2 corrected surface reflectance data, collected by the Landsat 8 satellite.
-**include details on what each of the bands is that are used in this blog**
+Part 1 of this analysis uses two datasets.
 
+**Landsat 8 imagery:** A simplified set of Landsat Collection 2 Level-2 surface reflectance data, captured by the Landsat 8 satellite on February 23, 2025, about a month after the fires. I pulled it from the [Microsoft Planetary Computer](https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2), and it's clipped to the area around the Eaton and Palisades fire perimeters. It has five bands:
 
-The data was retrieved from Microsoft Planetary Computer data and clipped to an area surrounding the Eaton and Palisades fire perimeters. 
+- **Red, green and blue (`red`, `green`, `blue`):** the visible light we see. Together, they make a true color image, like a regular photo.
+- **Near-infrared (`nir08`):** healthy plants reflect a lot of this, so vegetation shows up bright.
+- **Shortwave infrared (`swir22`):** sensitive to moisture. Dry, bare or burned ground reflects a lot of it, while healthy plants don't.
 
-The fire boundaries for the Eaton and Palisades fires come from LA County's [geohub website](https://geohub.lacity.org/maps/ad51845ea5fb4eb483bc2a7c38b2370c/about). Both boundaries are shapefiles from CAL FIRE's Historical Fire Perimeter dataset. 
+Put SWIR, NIR and red together, to emphasize the burn scars. Healthy vegetation looks green, and burned areas look reddish-brown.
 
+**Fire perimeters:** The Eaton and Palisades fire boundaries come from the [City of Los Angeles GeoHub](https://geohub.lacity.org/maps/ad51845ea5fb4eb483bc2a7c38b2370c/about). Both are shapefiles from CAL FIRE's Historical Fire Perimeter dataset.
 
 ###  Import packages and data
 ```{python}
@@ -54,38 +57,60 @@ The fire boundaries for the Eaton and Palisades fires come from LA County's [geo
 import os 
 import numpy as np
 import matplotlib.pyplot as plt
-
+import pandas as pd
 import geopandas as gpd
 import xarray as xr    
 import rioxarray as rioxr
+from shapely import box # for polygons
+import pystac_client # for browisng spatiotemporal asset catalogs
+import planetary_computer # this one too
+from IPython.display import Image # importing a single function to display an image
+import matplotlib.patches as mpatches
 
 # fire boundaries
 
-eaton = gpd.read_file('/Users/michaela/github/eds220/eds220-hwk4/data/Eaton_Perimeter_20250121/Eaton_Perimeter_20250121.shp')
-palisades = gpd.read_file('/Users/michaela/github/eds220/eds220-hwk4/data/Palisades_Perimieter_20250121/Palisades_Perimieter_20250121.shp')
+eaton = gpd.read_file(os.path.join('data',
+                                   'Eaton_Perimeter_20250121',
+                                   'Eaton_Perimeter_20250121.shp'))
+palisades = gpd.read_file(os.path.join('data',
+                                       'Palisades_Perimeter_20250121',
+                                       'Palisades_Perimeter_20250121.shp'))
 
 # Import landsat file
-fp = os.path.join('/Users/michaela/github/eds220/eds220-hwk4/data/landsat8-2025-02-23-palisades-eaton.nc')
+fp = os.path.join('data', 'landsat8-2025-02-23-palisades-eaton.nc')
 landsat = xr.open_dataset(fp)
 ```
 
 ### Explore fire perimeter data 
 
-With the three datasets, we first need to make sure they are compatible. Compatible in this context means making sure that the CRS's match and they contain everything that we are looking for.
+Before combining the datasets, we need to make sure they work together. That means checking that they share the same CRS and contain the information we need.
 
 ```{python}
 # Check out the CRS
 print('Eaton boundary CRS: ', eaton.crs)
 print('Palisades boundary CRS: ', palisades.crs)
 
+```
+
+
+```{python}
+
 # Check out the geometries
 print('Eaton boundary geometry: ', eaton.geometry)
 print('Palisades boundary geometry: ', palisades.geometry)
 
+```
+
+```{python}
+
 # Use .is_geographic and .is_projected to see what type the CRSs are for both the Eaton and Palisades fires 
 
-print('(Eaton) Is geogrpahic? ', eaton.crs.is_geographic)
-print('(Palisades) Is geogrpahic? ', palisades.crs.is_geographic)
+print('(Eaton) Is geographic? ', eaton.crs.is_geographic)
+print('(Palisades) Is geographic? ', palisades.crs.is_geographic)
+
+```
+
+```{python}
 
 print('(Eaton) Is projected: ', eaton.crs.is_projected)
 print('(Palisades) Is projected: ', palisades.crs.is_projected)
@@ -102,7 +127,7 @@ Next, it is important that we perform the same checks on the Landsat data's attr
 print('Landsat CRS: ', landsat.rio.crs)
 ```
 
-From this output, we can tell something is incorrect. Landsat should have a CRS, but it likely just got lost in the data. To fix this we can investigate the data and see where the CRS might be. Once we find it we can restore it using the command `.rio.write_crs()`.
+The output is `None`, which does not seem right. Landsat data should have a CRS. The CRS information is most likely still in the file, just somewhere rioxarray didn't look. Let's look around to find it, then restore it with `.rio.write_crs()`.
 
 ```{python}
 # Check where the geospatial data is hidden in the landsat data
@@ -136,20 +161,20 @@ Now that we have reinstated the CRS we can move on to creating an image.
 
 ## True color image
 
-To plot an image we will need the true color bands of Landsat: Red, Green, and Blue (RGB), in that order. We can use the `.to_dataarray()` and `.plot.imshow()` commands to stack the bands into a single data array and plot a preliminary image to see what we are working with. It is important here that we include the `robust=True`, as it prevents any unusually large values, or bright pixels (like clouds) do not wash out the image,
+For a true color image, we stack the red, green and blue bands (in that order) into one array with `.to_dataarray()`, then plot it with `.plot.imshow()`. Adding `robust=True` keeps a few very bright pixels, like clouds, from washing out the image.
 
 ```{python}
 # Index the RGB bands to plot the image
 landsat[['red', 'green', 'blue']].to_dataarray().plot.imshow()
 ```
 
-Here we get a blank map. One (or some) of the bands may have NAs present, so we must next identify which bands have nan values. We can do this by using `numpy.isnan`.
+The map comes out blank. That usually means missing values, so we should check which bands contain NaNs using `np.isnan()`.
 
 ```{python}
 np.isnan(landsat).sum()
 ```
 
-Now we see that some of the color bands have NA values. We can fix this by filling the NA values with 0s using `.fillna`.
+Now we see that some of the color bands have NaN values. We can fix this by filling the NA values with 0s using `.fillna`.
 
 ```{python}
 # | warning: false
@@ -165,12 +190,14 @@ Now we try to plot again:
 landsat[['red', 'green', 'blue']].to_dataarray().fillna(0).plot.imshow(robust=True)
 ```
 
-Before correcting for NAs we recieved the warning `invalid value encountered in cast
-  xx = (xx * 255).astype(np.uint8)`. As we plot, each of the cell values is taken as a number and plotted as an RGB value. When we have NAs in our dataset the code is not able to properly plot in the way we want it to. The second output has no warning and prints a clean image because all of the missing values have been converted to 0s, which will alow them to go through the necessary operations to be plotted.
+Before correcting for NAs we received the warning `invalid value encountered in cast
+  xx = (xx * 255).astype(np.uint8)`. As we plot, each of the cell values is taken as a number and plotted as an RGB value. When we have NAs in our dataset the code is not able to properly plot in the way we want it to. The second output has no warning and prints a clean image because all of the missing values have been converted to 0s, which will allow them to go through the necessary operations to be plotted.
 
 ## False color image
 
-To plot the false color image we can use a similar process to the true color image, except this time we select the infrared and red bands: shortwave infrared (swir22), near-infrared (nir08), and red, in that order.
+A false color image shows light our eyes can't see, like infrared, by displaying it in visible colors (red, green and blue). It doesn't look like a normal photo, but it can reveal things a true color image can't. Healthy plants reflect a lot of near-infrared light, and burned or bare ground reflects more shortwave infrared, so a false color image makes the difference between healthy vegetation and burn scars easy to see. We can use false color imagery to effectively map wildfire damage, track vegetation health and monitor land changes over time.
+
+To plot the false color image we can use a similar process to the true color image, except this time we select the infrared and red bands: shortwave infrared (`swir22`), near-infrared (`nir08`), and red, in that order.
 
 ```{python}
 # index the shortwave infrared (swir22), near-infrared (nir08), and red variables (in that order) for a false color image
@@ -192,7 +219,7 @@ assert eaton.crs == palisades.crs == landsat.rio.crs
 
 No output means our assertion passed, and we may begin mapping.
 
-In order to achieve a clean final visualization of the fires and their scars we combine our false color imagery code with out Eaton and Palisades boundaries in a plot with the proper labeling metrics. 
+For the final map, we layer the Eaton and Palisades fire boundaries on top of the false color image and add a title and legend.
 
 ```{python}
 # Plot all of the objects together with proper labeling. 
@@ -202,7 +229,7 @@ ax.axis('off')
 # Landsat false image
 landsat[['swir22', 'nir08', 'red']].to_dataarray().plot.imshow(robust=True, ax=ax)
 
-# Eaton boundary -- make sure the color is set to something different than the palisades bondary.
+# Eaton boundary -- make sure the color is set to something different than the Palisades boundary.
 eaton.boundary.plot(ax=ax, edgecolor= "blue", label="Eaton"
                                     )
 
@@ -221,8 +248,7 @@ plt.show()
 
 ##### Figure description
 
-Our final map presents what we set out for: a false color image of the two fires highlighting their scars. Using false color imagery we can clearly see the gaps in vegetation within the two perimeters. In this analysis we visualize short-wave infrared as red, near-infrared as green, and red as blue. The areas surrounding both boundaries show vibrant green, representing high surface reflectance values associated with vegetation (near-infrared). The false color allows us to see the extent of damage dealt from the wildfires.
-
+The final map shows what we set out for: a false color image that highlights the burn scars from both fires. Here, shortwave infrared is shown as red, near-infrared as green and red as blue. Healthy vegetation reflects a lot of near-infrared, so the unburned areas around both perimeters show up bright green. Inside the perimeters, the burned ground reflects more shortwave infrared and much less near-infrared, so it shows up reddish-brown. The contrast makes the extent of the fire damage easy to see.
 
 
 # Part 2
@@ -233,16 +259,12 @@ The Eaton and Palisades fires affected both humans and wildlife. The fires burne
 
 ## Data exploration and preparation
 
+Part 2 uses four datasets:
 
-- **Land cover:** Impact Observatory 10 m Annual Land Use Land Cover (9-class) V2 maps, accessed through the Microsoft Planetary Computer (MPC) STAC catalog.
-- **Fire perimeters:** Eaton and Palisades fires, January 2025.
-- **California state boundary.**
-- **Land cover class labels:** a CSV with the code, name and official color of each class.
-
-
-The data was retrieved from Microsoft Planetary Computer data and clipped to an area surrounding the Eaton and Palisades fire perimeters. 
-
-The fire boundaries for the Eaton and Palisades fires come from LA County's [geohub website](https://geohub.lacity.org/maps/ad51845ea5fb4eb483bc2a7c38b2370c/about). Both boundaries are shapefiles from CAL FIRE's Historical Fire Perimeter dataset. 
+- **Land cover:** Impact Observatory's 10 m Annual Land Use Land Cover (9-class) V2 maps, pulled from the [Microsoft Planetary Computer](https://planetarycomputer.microsoft.com/dataset/io-lulc-annual-v02) STAC catalog, so there's nothing to download. Each pixel is 10m × 10m and labeled with one of nine land cover classes, such as trees, rangeland or built area. We use the 2023 map, the most recent one available.
+- **Fire perimeters:** The same Eaton and Palisades fire boundaries from Part 1, from the [City of Los Angeles GeoHub](https://geohub.lacity.org/maps/ad51845ea5fb4eb483bc2a7c38b2370c/about) (originally from CAL FIRE's Historical Fire Perimeter dataset).
+- **California state boundary:** An outline of California, used to show where the land cover map and the Eaton Fire sit in the state.
+- **Land cover class labels:** A CSV that matches each class code in the raster to its name and official color.
 
 
 ###  Import packages and data
@@ -251,28 +273,23 @@ Since we are working heavily with geospatial data we will reuse some of Python's
 
 
 ```{python}
-import pandas as pd
-import geopandas as gpd
-import rioxarray as rioxr
-from shapely import box # for polygons
-
-import pystac_client # for browisng spatiotemporal asset catalogs
-import planetary_computer # this one too
-
-from IPython.display import Image # importing a single function to display an image
-import matplotlib.patches as mpatches
 
 # Fire perimeters
-eaton = gpd.read_file(os.path.join('/Users/michaela/github/michaeladennis.github.io/posts/2026-12-EDS220-blog/data/Eaton_Perimeter_20250121/Eaton_Perimeter_20250121.shp')
-                                   )
-palisades = gpd.read_file(os.path.join('/Users/michaela/github/michaeladennis.github.io/posts/2026-12-EDS220-blog/data/Palisades_Perimeter_20250121/Palisades_Perimeter_20250121.shp')
-                                       )
+eaton = gpd.read_file(os.path.join('data',
+                                   'Eaton_Perimeter_20250121',
+                                   'Eaton_Perimeter_20250121.shp'))
+palisades = gpd.read_file(os.path.join('data',
+                                       'Palisades_Perimeter_20250121',
+                                       'Palisades_Perimeter_20250121.shp'))
+
 
 # California state boundary
-ca = gpd.read_file(os.path.join('/Users/michaela/github/michaeladennis.github.io/posts/2026-12-EDS220-blog/data/ca_state_boundary/ca_state_boundary.shp'))
+ca = gpd.read_file(os.path.join('data',
+                                'ca_state_boundary',
+                                'ca_state_boundary.shp'))
 
 # Land cover class codes, names and colors
-labels = pd.read_csv(os.path.join('/Users/michaela/github/michaeladennis.github.io/posts/2026-12-EDS220-blog/data/io-lulc-9-class-labels.csv'))
+labels = pd.read_csv(os.path.join('data', 'io-lulc-9-class-labels.csv'))
 ```
 
 
@@ -286,14 +303,14 @@ print(eaton.shape)
 eaton.plot()
 ```
 
-Since the goal is to find the land cover data within the fire boundaries we need to create a bounding box. If we focus on the Eaton fire we can create a list of the coordiantes using the `total_bounds` function. 
+To find the land cover map that covers the fire, we search the catalog with a bounding box: the smallest rectangle around the Eaton Fire perimeter. GeoPandas's `total_bounds` attribute gives us its corners as `[xmin, ymin, xmax, ymax]`. The catalog expects latitude/longitude coordinates, so we reproject the perimeter to EPSG:4326 first.
 
 ```{python}
 # Create list of bounding box coords for search in 4326 CRS
 eaton_bbox= list(eaton.to_crs('epsg:4326').total_bounds)
 ```
 
-Now, we need to connect to the MPC catalog to search for what we need. The fires happened in 2025, but the mist recent map in the catalog is from 2023, so we will search for land cover in 2023 in our bounding box. The collection ID for the land cover data is `io-lulc-annual-v02`:
+Next, we connect to the MPC catalog and search for the land cover data, which lives in the `io-lulc-annual-v02` collection. The fires happened in 2025, but the most recent map available is from 2023, so we'll search for the 2023 map within our bounding box:
 
 ```{python}
 # Open MPC data catalog
@@ -307,7 +324,7 @@ search = catalog.search(collections=['io-lulc-annual-v02'],
                         bbox = eaton_bbox,
                         datetime='2023')
 
-#retrieve seatch items
+#retrieve search items
 items = search.item_collection()
 print(f"Returned {len(items)} items")
 
@@ -316,9 +333,9 @@ for item in items:
     print(item.id, item.properties['start_datetime'], item.properties['end_datetime'])
 ```
 
-We should only be getting one item (one year), but we got two, 2022 and 2023. Each map covers a full year, from January 1 to January 1 of the next year. The 2022 map ends on January 1, 2023, so it also matches our search for 2023. 
+We expected one item (one year), but got two, 2022 and 2023. Each map covers a full year, from January 1 to January 1 of the following year. The 2022 map ends on January 1, 2023, so it technically overlaps with our 2023 search.
 
-Check out the 2023 map by indexing. 
+Let's get the 2023 map by indexing:
 
 ```{python}
 # Select the 2023 map (first item)
@@ -331,7 +348,7 @@ assert item.properties['start_datetime'].startswith('2023')
 Image(url=item.assets['rendered_preview'].href, width=600)
 ```
 
-This image is a little too big for the eaton and palisades fire, we should zoom in later. For now we can transition to exploring the raster.
+The map covers far more ground than we need for the Eaton and Palisades fires. We'll clip it later, but first let's take a closer look at the raster.
 
 #### Explore raster
 
@@ -344,7 +361,7 @@ lulc
 # 3 dims -> band, x, y
 ```
 
-Here band is a third dimension of the raster. `rioxarray` adds a band dimension, even in cases where the raster only has one band. We can remove it using `.squeeze`. Removing it transforms it to a two-dimensional array with only x and y, making it simpler to index and pass to other functions.
+The raster has three dimensions: `band`, `x` and `y`. `rioxarray` always adds a `band` dimension, even when there's only one band, like here. We can drop it with `.squeeze()`, which leaves a 2D array (just `x` and `y`).
 
 It is also important to check the raster's data type and CRS. 
 
@@ -357,7 +374,7 @@ print("Data type:", lulc.dtype)
 print("CRS:", lulc.rio.crs)
 ```
 
-Now that we have this information, we can see where the raster is with respect to the Eaton fire boundary and California state boundary:
+Next, let's map where the raster sits relative to the Eaton Fire and the rest of California:
 
 ```{python}
 # Create GeoDataFrame from raster bounding box
@@ -380,11 +397,12 @@ eaton.to_crs(ca.crs).plot(ax=ax, color='red')
 plt.show()
 ```
 
-The raster covers a large area, much larger than the fire perimeter. Since we are using the land cover statistics within the fire boundary, we clip it.
+The raster covers a huge area compared with the fire perimeter. Since we only want land cover inside the fire boundary, we'll clip the raster down to it.
 
 ### Clip raster
 
-Ussing `rio.clip_box()` makes for a less time consuming process as it clips a raster to a bounding box rather than to each point in another boundary (fire boundary) which can be very complex and time consuming. We can follow this by using `rio.clip()` to clip the simplified raster to the perimeter so the masking is not such a large and slow process.
+Clipping straight to the fire perimeter would be slow, since `.rio.clip()` has to check every pixel against a complex boundary. Instead, we first use `.rio.clip_box()` to quickly clip the raster to the perimeter's bounding box, then use `.rio.clip()` to mask that much smaller raster to the exact perimeter. Before either step, we reproject the perimeter to match the raster's CRS.
+
 ```{python}
 # Match CRSs and verify update
 eaton_match = eaton.to_crs(lulc.rio.crs)
@@ -412,7 +430,7 @@ plt.show()
 ```
 
 
-*Alternatively*, we can do both steps at once by chaining:
+We can also do both by chanining:
 
 ```{python}
 lulc_clip = (lulc.rio.clip_box(*eaton_match.total_bounds)
@@ -425,10 +443,7 @@ lulc_clip.plot()
 
 ### Areas and CRSs
 
-Before calculating any areas, check the CRS: it should be **projeced** units of length (meters/linear), not in degrees.
-Even if the CRS is projected, it should not distort areas in the region. 
-
-In this case, UTM distorts area very little within its zone.
+Before calculating areas, we check the CRS. It needs to be projected, with units like meters rather than degrees, and it shouldn't distort areas in our region. The raster uses UTM, which keeps area distortion very small within its zone. Let's confirm:
 
 ```{python}
 print('CRS:', lulc.rio.crs)
@@ -437,17 +452,17 @@ print('Units:', lulc.rio.crs.linear_units)
 print('Resolution:', lulc.rio.resolution())
 ```
 
-EPSG:32611 = UTEM Zone 11, meters are the units, 10m x 10m pixels. We can get areas by counting pixels, 10m x 10m = 100m² per pixel.
+The raster is in UTM Zone 11N (EPSG:32611), with meter units and 10 m pixels. Each pixel covers 100 m², so counting pixels gives us area. UTM isn't perfectly equal-area, but within its zone the error is only about 0.2%.
 
-UTM is not equal area, but within its zone, the areas are off by ~0.2%.
+Next, the fire perimeter's CRS:
 
-Now check the fire perimeter CRS;
 ```{python}
 eaton.crs
 ```
 
-The Eaton perimeter is in EPSG:3857, WGS 84 / Pseudo-Mercator, also called Web Mercator. It is projected and its units are meters, so `.area` will  return an answer in m². But Web Mercator, the projection used by web maps, preserves shapes and stretches areas more and more the farther we are from the equator. Let’s compare the area of the perimeter in its original CRS and in the raster’s CRS:
+The Eaton perimeter is in EPSG:3857 (Web Mercator), the projection behind most web maps. It passes the first check, since it's projected and uses meters, so `.area` will return a number in m². But it fails the second. Web Mercator keeps shapes accurate but stretches areas more and more the farther you get from the equator.
 
+Let's see how much of a difference that makes by comparing the perimeter's area in Web Mercator and in UTM:
 
 ```{python}
 print(f"Area in {eaton.crs.name}: {eaton.area.sum() / 1000**2:.1f} km²")
@@ -455,7 +470,7 @@ print(f"Area in {eaton_match.crs.name}: {eaton_match.area.sum() / 1000**2:.1f} k
 # both crs's are projected and in linear units but still very different
 ```
 
-At the latitude of LA, Web Mercator makes areas much larger.
+At the latitude of LA, Web Mercator makes areas much larger. Using it would have overestimated how much land burned, which is why we reproject to UTM before calculating any areas.
 
 ### Land cover stats
 
@@ -464,13 +479,13 @@ Now we can investigate the land cover statistics.
 labels
 ```
 
-This table shows us all of the different land cover classes and their associated codes. This is data is categorical where in the raster the numbers are just codes: there is no order and nothing in between two classes. 
+This table matches each code in the raster to a land cover class and color. The codes are categorical labels, not measurements, so they have no order and nothing in between. We'll count pixels per class instead.
 
-
-
-Final map
+#### Final map
 
 ```{python}
+# | fig-cap: The final map shows us the six different land cover classes that were burned in the Eaton fire. The primary land classes that were impacted include built area, rangeland, and trees. 
+
 # Classes present in the clipped raster (without No Data)
 present = labels[labels['code'].isin(np.unique(lulc_clip)) & (labels['code'] != 0)]
 
@@ -491,14 +506,13 @@ ax.axis('off')
 plt.show()
 ```
 
-##### Figure description
-The final map shows us the six different land cover classes that were burned in the Eaton fire. The primary land classes that were impacted include built area, rangeland, and trees. 
 
 #### Calculating for Eaton fire
-Since land cover is categorical, each pixel value is a class code. To find out how much of each class lies within the perimeter, we can start by counting how many pixels have each code using `np.unique()` with `return_counts=True`.
+
+To see how much of each land cover class falls inside the perimeter, we count how many pixels have each code using `np.unique()` with `return_counts=True`. Then we join those counts with the labels table so each code gets its class name.
 
 ```{python}
-# Use np.unique to get each code and the corresponsing count of pixels to save in 2 arrays
+# Use np.unique to get each code and the corresponding count of pixels to save in 2 arrays
 codes, counts = np.unique(lulc_clip, return_counts=True)
 # make a data frame of the codes and their counts so we can merge
 pix_counts = pd.DataFrame({'code': codes, 'count': counts})
@@ -508,15 +522,16 @@ classes = pd.merge(pix_counts, labels, on='code')
 classes
 ```
 
-Now, we can find the area within the fire perimeter in square kilometers. Let's check for built area:
+Since each pixel covers 100 m², we can turn pixel counts into area. Let's see how much built area was inside the fire perimeter, in km²:
 
 ```{python}
 print(classes[classes['class_label']== "Built area"]['count'] * 100 / 1000**2)
 ```
 
-1302.82  km² of built area burnt in the Eaton fire.
+About 13.03 km² of built area fell inside the Eaton Fire perimeter, nearly a quarter of the total area.
 
-We can also store the total number of pixels in the fire perimeter as a variable that we can work with:
+Next, we drop the "No Data" pixels (code 0) and store the total number of pixels inside the perimeter, which we'll use to calculate percentages:
+
 
 ```{python}
 classes = classes[classes['code'] != 0]
@@ -526,7 +541,8 @@ total_pixels = classes['count'].sum()
 
 ```
 
-Next we can create a column telling us the percentages of each land class that was burned in the fire perimeter:
+Now let's calculate what percentage of the perimeter each class covers:
+
 ```{python}
 # Percentage of the perimeter covered by each class, sorted largest first 
 classes['percentage'] = classes['count'] / total_pixels * 100
@@ -537,6 +553,8 @@ classes
 Let's visualize it in a bar plot:
 
 ```{python}
+# | fig-cap: Land cover classes covering more than 1% of the Eaton Fire perimeter (2023 land cover map).
+
 plot_data = classes[classes['percentage'] > 1].sort_values('percentage')
 
 ax = plot_data.plot(kind='barh',
@@ -551,20 +569,23 @@ ax.set_title('Land cover within the Eaton Fire perimeter (2023)')
 plt.show()
 ```
 
-Figure Description: Land cover classes covering more than 1% of the Eaton Fire perimeter (2023 land cover map).
 
-Sanity check: see if the total area of land cover pixels matches the area we calculated earlier.
+As a sanity check, let's make sure the total area of the land cover pixels matches the perimeter area we calculated earlier in UTM:
+
 ```{python}
 print((total_pixels*100)/(1000*1000))
 ```
 
-The land cover pixels inside the perimeter add up to 56.8564 km², close to the perimeter's 56.9 km² area. The small difference comes from pixels along the edge, which are either fully in or fully out.
+The land cover pixels add up to 56.86 km², very close to the perimeter's 56.9 km². The small gap comes from pixels along the edge. Each pixel is either fully in or fully out, so the pixel total can't trace the boundary exactly.
 
 
 #### Calculating for Palisades fire
-Now let's do the same for the Palisades fire
+
+Now let's do the same for the Palisades fire.
 
 ```{python}
+# | fig-cap: The final map shows us the six different land cover classes that were burned in the Palisades fire. The primary land classes that were impacted include built area, rangeland, and trees. 
+
 # ---------------- Palisades Fire: land cover statistics ----------------
 
 # Match the Palisades perimeter to the raster CRS and verify
@@ -598,7 +619,7 @@ pal_codes, pal_counts = np.unique(pal_clip, return_counts=True)
 pal_pix_counts = pd.DataFrame({'code': pal_codes, 'count': pal_counts})
 pal_classes = pd.merge(pal_pix_counts, labels, on='code')
 
-# Drop 'No Data' col 
+# Drop 'No Data' rows
 pal_classes = pal_classes[pal_classes['code'] != 0].copy()
 
 # Area (km²) and percentage of each class; each pixel is 100 m²
@@ -607,6 +628,13 @@ pal_classes['area_km2'] = pal_classes['count'] * 100 / 1000**2
 pal_classes['percentage'] = pal_classes['count'] / pal_total_pixels * 100
 pal_classes = pal_classes.sort_values('percentage', ascending=False)
 
+
+
+```
+
+
+```{python}
+# | fig-cap: Land cover classes covering more than 1% of the Palisades Fire perimeter (2023 land cover map).
 # Bar plot of classes covering more than 1%, largest on top
 pal_plot_data = pal_classes[pal_classes['percentage'] > 1].sort_values('percentage')
 ax = pal_plot_data.plot(kind='barh',
