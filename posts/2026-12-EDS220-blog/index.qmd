@@ -85,6 +85,7 @@ landsat = xr.open_dataset(fp)
 
 Before combining the datasets, we need to make sure they work together. That means checking that they share the same CRS and contain the information we need.
 
+**CRS:**
 ```{python}
 # Check out the CRS
 print('Eaton boundary CRS: ', eaton.crs)
@@ -92,7 +93,7 @@ print('Palisades boundary CRS: ', palisades.crs)
 
 ```
 
-
+**Geometry:**
 ```{python}
 
 # Check out the geometries
@@ -101,6 +102,8 @@ print('Palisades boundary geometry: ', palisades.geometry)
 
 ```
 
+
+**Projected vs. geographic:**
 ```{python}
 
 # Use .is_geographic and .is_projected to see what type the CRSs are for both the Eaton and Palisades fires 
