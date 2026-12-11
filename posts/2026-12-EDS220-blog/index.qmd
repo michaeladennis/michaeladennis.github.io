@@ -4,7 +4,7 @@ description: "Creating a false color image of the fires using remotely sensed da
 date: today
 categories: [Quarto, Python, MEDS, Geospatial]
 citation:
-  url: https://michaeladennis.github.io/posts/2026-11-EDS220-blog/
+  url: https://michaeladennis.github.io/posts/2026-12-EDS220-blog/
 image: palisadesfire.webp
 draft: false
 code-fold: true
@@ -14,8 +14,11 @@ execute:
 ---
 
 ![Map of 2025 LA Wildfires](palisadesfire.webp)
-[Photo from AP News](https://apnews.com/article/los-angeles-wildfires-by-numbers-palisades-altadena-9c077a61ab1482638d12885db76dce49)
+[Fire from a Palisades neighborhood: AP News](https://apnews.com/article/los-angeles-wildfires-by-numbers-palisades-altadena-9c077a61ab1482638d12885db76dce49)
+
 [Github repository](https://github.com/michaeladennis/eds220-hwk4)
+
+The code used in this analysis has been adapted from the EDS 220 course taught by C. Galaz-Garcia and F. Nadeem as a part of the UCSB Master of Environmental Data Science program.
 
 # Part 1
 ## About
@@ -44,7 +47,7 @@ Part 1 of this analysis uses two datasets.
 - **Near-infrared (`nir08`):** healthy plants reflect a lot of this, so vegetation shows up bright.
 - **Shortwave infrared (`swir22`):** sensitive to moisture. Dry, bare or burned ground reflects a lot of it, while healthy plants don't.
 
-Put SWIR, NIR and red together, to emphasize the burn scars. Healthy vegetation looks green, and burned areas look reddish-brown.
+Combining SWIR, NIR, and red together emphasizes the burn scars. Healthy vegetation looks green, and burned areas look reddish-brown.
 
 **Fire perimeters:** The Eaton and Palisades fire boundaries come from the [City of Los Angeles GeoHub](https://geohub.lacity.org/maps/ad51845ea5fb4eb483bc2a7c38b2370c/about). Both are shapefiles from CAL FIRE's Historical Fire Perimeter dataset.
 
@@ -62,7 +65,7 @@ import geopandas as gpd
 import xarray as xr    
 import rioxarray as rioxr
 from shapely import box # for polygons
-import pystac_client # for browisng spatiotemporal asset catalogs
+import pystac_client # for browsing spatiotemporal asset catalogs
 import planetary_computer # this one too
 from IPython.display import Image # importing a single function to display an image
 import matplotlib.patches as mpatches
@@ -89,6 +92,7 @@ Before combining the datasets, we need to make sure they work together. That mea
 ```{python}
 # Check out the CRS
 print('Eaton boundary CRS: ', eaton.crs)
+print()
 print('Palisades boundary CRS: ', palisades.crs)
 
 ```
@@ -98,6 +102,7 @@ print('Palisades boundary CRS: ', palisades.crs)
 
 # Check out the geometries
 print('Eaton boundary geometry: ', eaton.geometry)
+print()
 print('Palisades boundary geometry: ', palisades.geometry)
 
 ```
@@ -109,6 +114,7 @@ print('Palisades boundary geometry: ', palisades.geometry)
 # Use .is_geographic and .is_projected to see what type the CRSs are for both the Eaton and Palisades fires 
 
 print('(Eaton) Is geographic? ', eaton.crs.is_geographic)
+print()
 print('(Palisades) Is geographic? ', palisades.crs.is_geographic)
 
 ```
@@ -116,10 +122,11 @@ print('(Palisades) Is geographic? ', palisades.crs.is_geographic)
 ```{python}
 
 print('(Eaton) Is projected: ', eaton.crs.is_projected)
+print()
 print('(Palisades) Is projected: ', palisades.crs.is_projected)
 ```
 
-From this, we learn that the Eaton and the Palisades boundaries are both multipolygon geometries (vectors) with the same geographic CRS: EPSG:4269. 
+From this, we learn that the Eaton and Palisades boundaries are both multipolygon geometries (vectors) with the same projected CRS: EPSG:3857.
 
 ### Landsat data exploration
 
@@ -211,7 +218,7 @@ Now that we have the basis for a false color image, we can begin to put the piec
 
 ## Map
 
-We must make sure all three of the data have the same CRS.
+We must make sure all three datasets have the same CRS.
 
 ```{python}
 # Match the crs and make sure it matches using assert
@@ -251,7 +258,7 @@ plt.show()
 
 ##### Figure description
 
-The final map shows what we set out for: a false color image that highlights the burn scars from both fires. Here, shortwave infrared is shown as red, near-infrared as green and red as blue. Healthy vegetation reflects a lot of near-infrared, so the unburned areas around both perimeters show up bright green. Inside the perimeters, the burned ground reflects more shortwave infrared and much less near-infrared, so it shows up reddish-brown. The contrast makes the extent of the fire damage easy to see.
+The final map shows what we set out to make: a false color image that highlights the burn scars from both fires. Here, shortwave infrared is shown as red, near-infrared as green and red as blue. Healthy vegetation reflects a lot of near-infrared, so the unburned areas around both perimeters show up bright green. Inside the perimeters, the burned ground reflects more shortwave infrared and much less near-infrared, so it shows up reddish-brown. The contrast makes the extent of the fire damage easy to see.
 
 
 # Part 2
@@ -270,9 +277,9 @@ Part 2 uses four datasets:
 - **Land cover class labels:** A CSV that matches each class code in the raster to its name and official color.
 
 
-###  Import packages and data
+### Import data
 
-Since we are working heavily with geospatial data we will reuse some of Python's spatial libraries as well as some we have not yet used. In Part 1 we used data from the Planetary Data catalog. Part 2 will also use data from the MPC as well as the package for browsing spatiotemporal asset catalogs. The `pystac_client` package provides similar tools.
+All the packages we need were imported at the top of the post. Here, we load the same fire perimeters as in Part 1, plus the California state boundary and the land cover class labels:
 
 
 ```{python}
@@ -384,9 +391,6 @@ Next, let's map where the raster sits relative to the Eaton Fire and the rest of
 lulc_bbox = gpd.GeoDataFrame(geometry = [box(*lulc.rio.bounds())], # asterisk allows the list to be "unpacked" so that each of the components can be entered into the function
                              crs = lulc.rio.crs)
 
-ca = gpd.read_file(os.path.join('data',
-                                'ca_state_boundary',
-                                'ca_state_boundary.shp'))
 
 # ------------------------------------------------------------------
 # Plot raster boundary, fire perimeter, and CA boundary
@@ -433,7 +437,7 @@ plt.show()
 ```
 
 
-We can also do both by chanining:
+We can also do both by chaining:
 
 ```{python}
 lulc_clip = (lulc.rio.clip_box(*eaton_match.total_bounds)
@@ -658,8 +662,9 @@ print(f"Perimeter area (UTM):  {palisades_match.area.sum() / 1000**2:.1f} km²")
 
 ## Discussion
 
-Land cover differed noticeably between the two fires. Built area made up nearly a quarter of the Eaton Fire perimeter, compared with 21% of the Palisades perimeter, which shows how far the Eaton Fire reached into neighborhoods at the interface between wilderness and urban areas. Rangeland covered about half of both perimeters. This analysis has limits, which are important to note. The land cover map is from 2023, so it misses any changes before January 2025, and it shows what was on the ground, not what burned or how severely. Burn severity indices like dNBR, which build on the same Landsat spectral bands used in the false color image, or damage data could be the next steps to measure actual impact.
+Land cover was fairly similar across the two fires. Built area made up about 23% of the Eaton Fire perimeter and 21% of the Palisades perimeter, showing that both fires reached well into neighborhoods where wildland meets urban areas. Rangeland covered about half of both perimeters.
 
+This analysis has some important limits. The land cover map is from 2023, so it misses any changes between 2023 and January 2025, and it shows what was on the ground, not what burned or how severely. Burn severity indices like the differenced Normalized Burn Ratio (dNBR), which use the same Landsat bands as the false color image, or building damage data could be next steps to measure the actual impact.
 
 
 # References
@@ -669,5 +674,9 @@ Land cover differed noticeably between the two fires. Built area made up nearly 
 3. C. Galaz-Garcia and F. Nadeem. EDS 220: Working with Environmental Datasets. (Fall 2026). UCSB Master of Environmental Data Science.
 
 ## Data
-Palisades and Eaton dissolved fire perimeters (2025). Lacity.Org. https://geohub.lacity.org/maps/ad51845ea5fb4eb483bc2a7c38b2370c/about
-Microsoft planetary computer. (2024). Microsoft.Com. https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2. 
+
+1. City of Los Angeles. (2025). *Palisades and Eaton dissolved fire perimeters*. City of Los Angeles GeoHub. https://geohub.lacity.org/maps/ad51845ea5fb4eb483bc2a7c38b2370c/about
+2. U.S. Geological Survey. *Landsat Collection 2 Level-2*. Microsoft Planetary Computer. https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2
+3. Impact Observatory. (2023). *10m Annual Land Use Land Cover (9-class) V2*. Microsoft Planetary Computer. https://planetarycomputer.microsoft.com/dataset/io-lulc-annual-v02
+4. US Census Bureau. (2026, October 14). *California state boundary*. TIGER/line shapefiles. Census.Gov. https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.2016.html
+5. *IO LULC 9-class labels*. Provided by EDS 220 course materials.
