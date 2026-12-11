@@ -491,7 +491,7 @@ This table matches each code in the raster to a land cover class and color. The 
 #### Final map
 
 ```{python}
-# | fig-cap: The final map shows us the six different land cover classes that were burned in the Eaton fire. The primary land classes that were impacted include built area, rangeland, and trees. 
+#| fig-cap: The final map shows us the six different land cover classes that were burned in the Eaton fire. The primary land classes that were impacted include built area, rangeland, and trees. 
 
 # Classes present in the clipped raster (without No Data)
 present = labels[labels['code'].isin(np.unique(lulc_clip)) & (labels['code'] != 0)]
@@ -560,7 +560,7 @@ classes
 Let's visualize it in a bar plot:
 
 ```{python}
-# | fig-cap: Land cover classes covering more than 1% of the Eaton Fire perimeter (2023 land cover map).
+#| fig-cap: Land cover classes covering more than 1% of the Eaton Fire perimeter (2023 land cover map).
 
 plot_data = classes[classes['percentage'] > 1].sort_values('percentage')
 
@@ -591,7 +591,7 @@ The land cover pixels add up to 56.86 km², very close to the perimeter's 56.9 k
 Now let's do the same for the Palisades fire.
 
 ```{python}
-# | fig-cap: The final map shows us the six different land cover classes that were burned in the Palisades fire. The primary land classes that were impacted include built area, rangeland, and trees. 
+#| fig-cap: The final map shows us the six different land cover classes that were burned in the Palisades fire. The primary land classes that were impacted include built area, rangeland, and trees. 
 
 # ---------------- Palisades Fire: land cover statistics ----------------
 
@@ -641,7 +641,7 @@ pal_classes = pal_classes.sort_values('percentage', ascending=False)
 
 
 ```{python}
-# | fig-cap: Land cover classes covering more than 1% of the Palisades Fire perimeter (2023 land cover map).
+#| fig-cap: Land cover classes covering more than 1% of the Palisades Fire perimeter (2023 land cover map).
 # Bar plot of classes covering more than 1%, largest on top
 pal_plot_data = pal_classes[pal_classes['percentage'] > 1].sort_values('percentage')
 ax = pal_plot_data.plot(kind='barh',
