@@ -13,8 +13,7 @@ execute:
   message: false
 ---
 
-![Map of 2025 LA Wildfires](palisadesfire.webp)
-[Fire from a Palisades neighborhood: AP News](https://apnews.com/article/los-angeles-wildfires-by-numbers-palisades-altadena-9c077a61ab1482638d12885db76dce49)
+![Fire burning in a Palisades neighborhood, January 2025. Photo: [AP News](https://apnews.com/article/los-angeles-wildfires-by-numbers-palisades-altadena-9c077a61ab1482638d12885db76dce49)](palisadesfire.webp)
 
 [Github repository](https://github.com/michaeladennis/eds220-hwk4)
 
@@ -23,7 +22,7 @@ The code used in this analysis has been adapted from the EDS 220 course taught b
 # Part 1
 ## About
 
-The Eaton and Palisades fires were a pair of wildfires that occurred in January of 2025 in Los Angeles County. The fires displaced thousands of people and destroyed over 16,000 structures (UCLA Lewis Center). These two fires hold great significance as their combined impact devastated homes and habitats alike. In addition to anthropogenic effects, the fires had serious implications for the local wildlife in the Santa Monica Mountain Range.  
+The Eaton and Palisades fires were a pair of wildfires that occurred in January of 2025 in Los Angeles County. The fires displaced thousands of people and destroyed over 16,000 structures (UCLA Lewis Center). These two fires hold great significance as their combined impact devastated homes and habitats alike. In addition to anthropogenic effects, the fires had serious implications for the local wildlife in the Santa Monica Mountains.  
 This analysis creates a false color image of the fires using remotely sensed data to showcase the fire scar. This is crucial to environmental monitoring which has the power to inform policy and conservation efforts.
 
 
@@ -44,8 +43,8 @@ Part 1 of this analysis uses two datasets.
 **Landsat 8 imagery:** A simplified set of Landsat Collection 2 Level-2 surface reflectance data, captured by the Landsat 8 satellite on February 23, 2025, about a month after the fires. I pulled it from the [Microsoft Planetary Computer](https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2), and it's clipped to the area around the Eaton and Palisades fire perimeters. It has five bands:
 
 - **Red, green and blue (`red`, `green`, `blue`):** the visible light we see. Together, they make a true color image, like a regular photo.
-- **Near-infrared (`nir08`):** healthy plants reflect a lot of this, so vegetation shows up bright.
-- **Shortwave infrared (`swir22`):** sensitive to moisture. Dry, bare or burned ground reflects a lot of it, while healthy plants don't.
+- **Near-infrared (NIR, `nir08`):** healthy plants reflect a lot of this, so vegetation shows up bright.
+- **Shortwave infrared (SWIR, `swir22`):** sensitive to moisture. Dry, bare or burned ground reflects a lot of it, while healthy plants don't.
 
 Combining SWIR, NIR, and red together emphasizes the burn scars. Healthy vegetation looks green, and burned areas look reddish-brown.
 
@@ -86,7 +85,7 @@ landsat = xr.open_dataset(fp)
 
 ### Explore fire perimeter data 
 
-Before combining the datasets, we need to make sure they work together. That means checking that they share the same CRS and contain the information we need.
+Before combining the datasets, we need to make sure they work together. That means checking that they share the same coordinate reference system (CRS) and contain the information we need.
 
 **CRS:**
 ```{python}
@@ -271,7 +270,7 @@ The Eaton and Palisades fires affected both humans and wildlife. The fires burne
 
 Part 2 uses four datasets:
 
-- **Land cover:** Impact Observatory's 10 m Annual Land Use Land Cover (9-class) V2 maps, pulled from the [Microsoft Planetary Computer](https://planetarycomputer.microsoft.com/dataset/io-lulc-annual-v02) STAC catalog, so there's nothing to download. Each pixel is 10m × 10m and labeled with one of nine land cover classes, such as trees, rangeland or built area. We use the 2023 map, the most recent one available.
+- **Land cover:** Impact Observatory's 10 m Annual Land Use Land Cover (9-class) V2 maps, pulled from the [Microsoft Planetary Computer](https://planetarycomputer.microsoft.com/dataset/io-lulc-annual-v02) (MPC) SpatioTemporal Asset Catalog (STAC) catalog, so there's nothing to download. Each pixel is 10m × 10m and labeled with one of nine land cover classes, such as trees, rangeland or built area. We use the 2023 map, the most recent one available.
 - **Fire perimeters:** The same Eaton and Palisades fire boundaries from Part 1, from the [City of Los Angeles GeoHub](https://geohub.lacity.org/maps/ad51845ea5fb4eb483bc2a7c38b2370c/about) (originally from CAL FIRE's Historical Fire Perimeter dataset).
 - **California state boundary:** An outline of California, used to show where the land cover map and the Eaton Fire sit in the state.
 - **Land cover class labels:** A CSV that matches each class code in the raster to its name and official color.
@@ -450,7 +449,7 @@ lulc_clip.plot()
 
 ### Areas and CRSs
 
-Before calculating areas, we check the CRS. It needs to be projected, with units like meters rather than degrees, and it shouldn't distort areas in our region. The raster uses UTM, which keeps area distortion very small within its zone. Let's confirm:
+Before calculating areas, we check the CRS. It needs to be projected, with units like meters rather than degrees, and it shouldn't distort areas in our region. The raster uses Universal Transverse Mercator (UTM), which keeps area distortion very small within its zone. Let's confirm:
 
 ```{python}
 print('CRS:', lulc.rio.crs)
@@ -491,7 +490,7 @@ This table matches each code in the raster to a land cover class and color. The 
 #### Final map
 
 ```{python}
-#| fig-cap: The final map shows us the six different land cover classes that were burned in the Eaton fire. The primary land classes that were impacted include built area, rangeland, and trees. 
+#| fig-cap: Land cover within the Eaton Fire perimeter (2023 land cover map). Rangeland, trees and built area cover most of the burned area.
 
 # Classes present in the clipped raster (without No Data)
 present = labels[labels['code'].isin(np.unique(lulc_clip)) & (labels['code'] != 0)]
