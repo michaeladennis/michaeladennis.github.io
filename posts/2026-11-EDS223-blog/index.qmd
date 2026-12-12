@@ -65,8 +65,6 @@ set_theme(theme_bw())
 
 Here we can see the raw data: 
 ```{r}
-#| echo: false
-
 # Load data
 
 eez <- read_sf(here(
@@ -95,14 +93,16 @@ sst <- rast(list.files(
 The study area is split into five EEZ regions along the West Coast. Plotting the borders over a basemap shows where each region sits along the coast.
 
 ```{r}
-#| fig-width: 7
-#| fig-height: 8
+#| fig-width: 9
+#| fig-height: 6
+#| fig-cap: West Coast EEZ Regions
 # ======= Plot EEZ regions =======
+tmap_mode("plot")
 tm_basemap("Esri.OceanBasemap") +
   tm_shape(eez) +
   tm_borders(col = "black", lwd = 1) +
-  tm_text("rgn", size = 0.7) +
-  tm_title("West Coast EEZ Regions", size = 1.25) +
+  tm_text("rgn", size = 0.5) +
+  tm_title("West Coast EEZ Regions") +
   tm_scalebar(position = tm_pos_out("center", "bottom")) +
   tm_compass(position = tm_pos_in("left", "bottom"))
 ```
