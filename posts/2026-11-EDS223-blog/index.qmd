@@ -18,7 +18,7 @@ execute:
 Image: [National Geographic](https://www.nationalgeographic.com/foodfeatures/aquaculture/)
 
 # Overview
-**Which Exclusive Economic Zones (EEZ) on the West Coast of the US are best suited to developing marine aquaculture for several species of oyster?**
+**Which Exclusive Economic Zones (EEZ) on the West Coast of the US are best suited to developing marine aquaculture for oysters and California shrimp?**
 
 ## Purpose 
 As global populations and food demand increase, we near an exhaustion point where arable land can no longer sustain human sustenance needs (Röös et al., 2017). With heightening pressures, many suggest turning to aquaculture as an alternative to livestock. Gentry et al. found that global seafood demand could be met with less than 0.015% of the global ocean area, while considering various limiting factors. California, as a hub for marine biodiversity, is a vital region to investigate when assessing which areas to potentially prioritize for aquaculture.  
@@ -276,6 +276,7 @@ eez_zones |>
   mutate(pct_suitable = area / area_km2 * 100) |>
   kable(
     digits = 1,
+    format.args = list(big.mark = ","), # commas in large numbers
     col.names = c(
       "EEZ Region", # 4 names, same order
       "Suitable Area (km²)",
@@ -292,7 +293,7 @@ eez_zones |>
 
 # Generalizing the workflow: a reusable function
 
-Steps 3–5 only depend on a species' temperature and depth tolerances, so I wrapped them in a function. This lets the same workflow be applied to any marine species with one line of code.
+Steps 3 and 4 only depend on a species' temperature and depth tolerances, so I wrapped them in a function. This lets the same workflow be applied to any marine species with one line of code.
 
 **Inputs**
 
@@ -315,27 +316,41 @@ Steps 3–5 only depend on a species' temperature and depth tolerances, so I wra
 - A map of total suitable area by EEZ.
 - A table ranking the EEZs by suitable area and percent of each EEZ that is suitable.
 
- ```{r}
+```{r}
 #| fig-width: 7
 #| fig-height: 8
-suitable_eez_map <- function(species_name, min_temp, max_temp, min_depth, max_depth) {
+suitable_eez_map <- function(
+  species_name,
+  min_temp,
+  max_temp,
+  min_depth,
+  max_depth
+) {
   # Validate inputs
-  if (min_temp >= max_temp) stop("min_temp must be less than max_temp")
-  if (min_depth >= max_depth) stop("min_depth must be less than max_depth")
-  if (min_depth < 0) stop("Enter depths as positive meters below sea level")
+  if (min_temp >= max_temp) {
+    stop("min_temp must be less than max_temp")
+  }
+  if (min_depth >= max_depth) {
+    stop("min_depth must be less than max_depth")
+  }
+  if (min_depth < 0) {
+    stop("Enter depths as positive meters below sea level")
+  }
 
   # Reclassify SST, 1 inside the temperature range, 0 outside
-  rcl_temp <- matrix(c(-Inf, min_temp, 0,
-                       min_temp, max_temp, 1,
-                       max_temp, Inf, 0),
-                     ncol = 3, byrow = TRUE)
+  rcl_temp <- matrix(
+    c(-Inf, min_temp, 0, min_temp, max_temp, 1, max_temp, Inf, 0),
+    ncol = 3,
+    byrow = TRUE
+  )
   temp_rcl <- terra::classify(sst_c, rcl = rcl_temp)
 
   # Reclassify depth, depths are negative in the raster, so flip the signs
-  rcl_bathym <- matrix(c(-Inf, -max_depth, 0,
-                         -max_depth, -min_depth, 1,
-                         -min_depth, Inf, 0),
-                       ncol = 3, byrow = TRUE)
+  rcl_bathym <- matrix(
+    c(-Inf, -max_depth, 0, -max_depth, -min_depth, 1, -min_depth, Inf, 0),
+    ncol = 3,
+    byrow = TRUE
+  )
   bathym_rcl <- terra::classify(depth_resampled, rcl = rcl_bathym)
 
   # Combine conditions, a cell is suitable only if both layers are 1
@@ -363,8 +378,10 @@ suitable_eez_map <- function(species_name, min_temp, max_temp, min_depth, max_de
     tm_polygons(
       fill = "area",
       fill_alpha = 0.7,
-      fill.scale = tm_scale_intervals(values = "brewer.yl_gn",
-                                      breaks = c(0, 1000, 2000, 3000, 4000, 5000)),
+      fill.scale = tm_scale_intervals(
+        values = "brewer.yl_gn",
+        breaks = c(0, 1000, 2000, 3000, 4000, 5000)
+      ),
       fill.legend = tm_legend(title = "Total suitable area (km²)")
     ) +
     tm_title(paste("Suitable Habitat Areas for", species_name), size = 1.25) +
@@ -379,10 +396,17 @@ suitable_eez_map <- function(species_name, min_temp, max_temp, min_depth, max_de
     kable(
       digits = 1,
       format.args = list(big.mark = ","),
-      col.names = c("EEZ Region", "Suitable Area (km²)",
-                    "Total EEZ Area (km²)", "Suitable (%)"),
-      caption = paste("Suitable", tolower(species_name),
-                      "aquaculture area by West Coast EEZ")
+      col.names = c(
+        "EEZ Region",
+        "Suitable Area (km²)",
+        "Total EEZ Area (km²)",
+        "Suitable (%)"
+      ),
+      caption = paste(
+        "Suitable",
+        tolower(species_name),
+        "aquaculture area by West Coast EEZ"
+      )
     ) |>
     kable_styling()
 
@@ -390,7 +414,7 @@ suitable_eez_map <- function(species_name, min_temp, max_temp, min_depth, max_de
   print(map)
   table
 }
- ```
+```
 
 # Results
 
@@ -415,11 +439,11 @@ Using this analysis we find that oyster aquaculture would fare best off the coas
 
 ```{r}
 suitable_eez_map(
-  "Oysters",
-  min_temp = 11,
-  max_temp = 30,
-  min_depth = 0,
-  max_depth = 70
+  "California Shrimp",
+  min_temp = 8,
+  max_temp = 20,
+  min_depth = 5,
+  max_depth = 50
 )
 ```
 
@@ -448,5 +472,3 @@ Central California contains the most suitable area for oysters (4,373 km², 2.2%
 5. “NOAA Coral Reef Watch Daily Global 5Km Satellite Coral Bleaching Heat Stress SST Anomaly Product (Version 3.1).” Coralreefwatch.Noaa.Gov, https://coralreefwatch.noaa.gov/product/5km/index_5km_ssta.php. Accessed 5 Nov. 2026.
 6. “Gridded Bathymetry Data (General Bathymetric Chart of the Oceans).” Gebco, https://www.gebco.net/data_and_products/gridded_bathymetry_data/. Accessed 5 Nov. 2026.
 7.  “Search SeaLifeBase.” www.sealifebase.Ca, https://www.sealifebase.ca. Accessed 5 Nov. 2026.
-
-
