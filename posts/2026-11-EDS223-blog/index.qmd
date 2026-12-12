@@ -136,7 +136,6 @@ plot(depth, main = "Depth (m)")
 The five yearly SST layers are averaged into a single mean SST layer for 2008–2012, then converted from Kelvin to Celsius so it can be compared to species temperature ranges.
 
 ```{r}
-#| echo: false
 # take mean temps
 mean_sst <- mean(sst, na.rm = TRUE)
 sst_c <- mean_sst - 273.15
