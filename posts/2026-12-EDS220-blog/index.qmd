@@ -458,7 +458,7 @@ print('Units:', lulc.rio.crs.linear_units)
 print('Resolution:', lulc.rio.resolution())
 ```
 
-The raster is in UTM Zone 11N (EPSG:32611), with meter units and 10 m pixels. Each pixel covers 100 m², so counting pixels gives us area. UTM isn't perfectly equal-area, but within its zone the error is only about 0.2%.
+The raster is in UTM Zone 11N (EPSG:32611), with meter units and 10 m pixels. Each pixel covers 100 m², so counting pixels gives us area. 
 
 Next, the fire perimeter's CRS:
 
@@ -582,7 +582,7 @@ As a sanity check, let's make sure the total area of the land cover pixels match
 print((total_pixels*100)/(1000*1000))
 ```
 
-The land cover pixels add up to 56.86 km², very close to the perimeter's 56.9 km². The small gap comes from pixels along the edge. Each pixel is either fully in or fully out, so the pixel total can't trace the boundary exactly.
+The land cover pixels add up to 56.86 km², very close to the perimeter's 56.9 km². The small gap likely comes from pixels along the edge.
 
 
 #### Calculating for Palisades fire
