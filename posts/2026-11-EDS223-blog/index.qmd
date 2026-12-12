@@ -34,11 +34,11 @@ The data was accessed as follows:
 
 This analysis combines one vector dataset with two raster datasets:
 
-| Dataset | Type | Format | What each feature/cell represents |
-|---|---|---|---|
-| West Coast EEZs | Vector (polygons) | Shapefile (`.shp`) | One polygon per EEZ region (Washington, Oregon, Northern, Central, and Southern California) |
-| Bathymetry (GEBCO) | Raster (single layer) | GeoTIFF (`.tif`) | Elevation in meters; negative values are below sea level |
-| Sea surface temperature (NOAA) | Raster (5 layers) | GeoTIFF (`.tif`), one file per year | Average annual SST in Kelvin for each year, 2008–2012 |
+| Dataset | Type |
+|---|---|
+| West Coast EEZs | Vector (polygons) |
+| Bathymetry (GEBCO) | Raster (single layer) |
+| Sea surface temperature (NOAA) | Raster (5 layers) |
 
 Because the analysis mixes vector and raster data, the EEZ polygons are later rasterized so they can be used as zones for the raster calculations.
 
