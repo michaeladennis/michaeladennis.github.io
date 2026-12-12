@@ -95,7 +95,7 @@ The study area is split into five EEZ regions along the West Coast. Plotting the
 ```{r}
 #| fig-width: 9
 #| fig-height: 6
-#| fig-cap: West Coast EEZ Regions
+
 # ======= Plot EEZ regions =======
 tmap_mode("plot")
 tm_basemap("Esri.OceanBasemap") +
