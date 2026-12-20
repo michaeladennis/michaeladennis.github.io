@@ -7,7 +7,7 @@ bibliography: references.bib
 citation:
     url: https://michaeladennis.github.io/posts/2026-11-04-test-blog/
 image: ../images/casual_headshot.jpg
-draft: false
+draft: true
 
 ---
 
